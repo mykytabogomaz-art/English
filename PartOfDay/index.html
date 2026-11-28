@@ -196,8 +196,26 @@
             nextBtn.classList.remove('opacity-100', 'pointer-events-auto');
         }
 
+        // Say a word aloud with an English (UK if available) voice
+        function speak(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-GB';
+            u.rate = 0.9;
+            const voices = window.speechSynthesis.getVoices();
+            const voice = voices.find(v => v.lang === 'en-GB') || voices.find(v => v.lang && v.lang.startsWith('en'));
+            if (voice) u.voice = voice;
+            window.speechSynthesis.speak(u);
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
         function checkAnswer(selected, correct, button) {
             if (selected === correct) {
+                speak(correct);
 
                 const buttons = document.getElementById('options-grid').querySelectorAll('button');
                 buttons.forEach(b => b.disabled = true);
