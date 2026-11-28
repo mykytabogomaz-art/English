@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Trainer - Part of the Day</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Extra styles so the table fits */
+        .compact-table td {
+            padding: 0.35rem 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-200 text-slate-800 h-screen flex items-center justify-center p-2 md:p-6 m-0">
+
+        <div class="bg-white w-full max-w-7xl h-full max-h-[96vh] rounded-3xl shadow-xl flex flex-col md:flex-row overflow-hidden border border-slate-300">
+        
+                <div class="flex-1 flex flex-col p-6 md:p-10 overflow-y-auto relative justify-center">
+            <div id="quiz-container" class="w-full max-w-2xl mx-auto text-center">
+                                <div id="question-counter" class="text-sm font-bold text-slate-400 mb-6 uppercase tracking-wider">Question 1 / 10</div>
+                
+                <h2 class="text-2xl font-semibold mb-4 text-slate-700">What part of the day is it?</h2>
+                
+                                <div class="mb-8">
+                    <span id="time-display" class="text-5xl md:text-6xl font-black text-slate-800 font-mono tracking-wide bg-slate-50 px-8 py-4 rounded-2xl border border-slate-200 inline-block shadow-sm"><span id="time-24"></span> <span id="time-ampm" class="text-blue-700 text-4xl md:text-5xl">()</span></span>
+                </div>
+
+                                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 max-w-lg mx-auto">
+                                    </div>
+
+                                <div class="h-14 w-full max-w-lg mx-auto">
+                    <button id="next-btn" onclick="nextQuestion()" class="opacity-0 pointer-events-none transition-opacity duration-300 w-full h-full bg-slate-800 text-white rounded-xl font-bold text-lg hover:bg-slate-700 shadow-md">
+                        Next question
+                    </button>
+                </div>
+            </div>
+        </div>
+
+                <div class="w-full md:w-[390px] bg-white border-l border-slate-200 flex flex-col h-full overflow-hidden">
+            <div class="flex-1 overflow-y-auto flex flex-col justify-center p-4 text-[0.8rem] lg:text-xs">
+                
+                                <div class="border-2 border-slate-400 rounded-xl overflow-hidden shadow-sm my-auto bg-white">
+                    <table class="w-full border-collapse compact-table">
+                        <tbody>
+                                                        <tr class="border-b border-slate-100">
+                                <td class="font-mono text-slate-700 w-2/3 pl-3">00:00 <span class="text-blue-700 font-semibold">(12 am)</span> midnight</td>
+                                <td class="bg-gray-100 text-center border-l-2 border-slate-200" rowspan="4">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <span class="text-2xl mb-1">🌙</span>
+                                        <span class="font-bold text-gray-700">night</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">01:00 <span class="text-blue-700 font-semibold">(1 am)</span> one at night</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">02:00 <span class="text-blue-700 font-semibold">(2 am)</span> two at night</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">03:00 <span class="text-blue-700 font-semibold">(3 am)</span> three at night</td></tr>
+
+                                                        <tr class="border-b border-slate-100 border-t-2 border-t-slate-400">
+                                <td class="font-mono text-slate-700 pl-3">04:00 <span class="text-blue-700 font-semibold">(4 am)</span> four in the morning</td>
+                                <td class="bg-green-100 text-center border-l-2 border-slate-200" rowspan="8">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <span class="text-2xl mb-1">🌅</span>
+                                        <span class="font-bold text-green-800">morning</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">05:00 <span class="text-blue-700 font-semibold">(5 am)</span> five in the morning</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">06:00 <span class="text-blue-700 font-semibold">(6 am)</span> six in the morning</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">07:00 <span class="text-blue-700 font-semibold">(7 am)</span> seven in the morning</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">08:00 <span class="text-blue-700 font-semibold">(8 am)</span> eight in the morning</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">09:00 <span class="text-blue-700 font-semibold">(9 am)</span> nine in the morning</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">10:00 <span class="text-blue-700 font-semibold">(10 am)</span> ten in the morning</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">11:00 <span class="text-blue-700 font-semibold">(11 am)</span> eleven in the morning</td></tr>
+
+                                                        <tr class="border-b border-slate-100 border-t-2 border-t-slate-400">
+                                <td class="font-mono text-slate-700 pl-3">12:00 <span class="text-blue-700 font-semibold">(12 pm)</span> twelve noon</td>
+                                <td class="bg-orange-100 text-center border-l-2 border-slate-200" rowspan="5">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <span class="text-2xl mb-1">☀️</span>
+                                        <span class="font-bold text-orange-800">afternoon</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">13:00 <span class="text-blue-700 font-semibold">(1 pm)</span> one in the afternoon</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">14:00 <span class="text-blue-700 font-semibold">(2 pm)</span> two in the afternoon</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">15:00 <span class="text-blue-700 font-semibold">(3 pm)</span> three in the afternoon</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">16:00 <span class="text-blue-700 font-semibold">(4 pm)</span> four in the afternoon</td></tr>
+
+                                                        <tr class="border-b border-slate-100 border-t-2 border-t-slate-400">
+                                <td class="font-mono text-slate-700 pl-3">17:00 <span class="text-blue-700 font-semibold">(5 pm)</span> five in the evening</td>
+                                <td class="bg-purple-100 text-center border-l-2 border-slate-200" rowspan="7">
+                                    <div class="flex flex-col items-center justify-center">
+                                        <span class="text-2xl mb-1">🌇</span>
+                                        <span class="font-bold text-purple-800">evening</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">18:00 <span class="text-blue-700 font-semibold">(6 pm)</span> six in the evening</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">19:00 <span class="text-blue-700 font-semibold">(7 pm)</span> seven in the evening</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">20:00 <span class="text-blue-700 font-semibold">(8 pm)</span> eight in the evening</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">21:00 <span class="text-blue-700 font-semibold">(9 pm)</span> nine in the evening</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">22:00 <span class="text-blue-700 font-semibold">(10 pm)</span> ten in the evening</td></tr>
+                            <tr class="border-b border-slate-100"><td class="font-mono text-slate-700 pl-3">23:00 <span class="text-blue-700 font-semibold">(11 pm)</span> eleven in the evening</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const allOptions = ["Morning", "Afternoon", "Evening", "Night"];
+        
+
+        function getPartOfDay(hour) {
+            if (hour >= 0 && hour <= 3) return "Night";
+            if (hour >= 4 && hour <= 11) return "Morning";
+            if (hour >= 12 && hour <= 16) return "Afternoon";
+            if (hour >= 17 && hour <= 23) return "Evening";
+        }
+
+
+        function generateRandomQuestions(count) {
+            const generatedQuestions = [];
+            for (let i = 0; i < count; i++) {
+                const h = Math.floor(Math.random() * 24);
+                const m = Math.floor(Math.random() * 60);
+                
+
+                const timeString = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+                const correctAnswer = getPartOfDay(h);
+                
+                const h12 = (h % 12 === 0) ? 12 : h % 12;
+                const ampmString = h12 + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'am' : 'pm');
+
+                generatedQuestions.push({
+                    time: timeString,
+                    ampm: ampmString,
+                    correct: correctAnswer
+                });
+            }
+            return generatedQuestions;
+        }
+
+
+        const questions = generateRandomQuestions(10);
+        let currentIndex = 0;
+
+        function loadQuestion() {
+            if (currentIndex >= questions.length) {
+                document.getElementById('quiz-container').innerHTML = `
+                    <div class="text-center py-16">
+                        <h2 class="text-4xl font-bold text-slate-700 mb-4">Great job! 🥳</h2>
+                        <p class="text-slate-500 text-xl">You have finished all the questions.</p>
+                        <button onclick="location.reload()" class="mt-8 py-3 px-8 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-md">
+                            Try again
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = questions[currentIndex];
+            
+
+            document.getElementById('question-counter').innerText = 'Question ' + (currentIndex + 1) + ' / ' + questions.length;
+            document.getElementById('time-24').innerText = q.time;
+            document.getElementById('time-ampm').innerText = '(' + q.ampm + ')';
+
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+
+            let shuffledOptions = [...allOptions].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'py-4 px-6 bg-slate-50 border-2 border-slate-300 rounded-xl font-semibold text-lg text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition shadow-sm';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, q.correct, btn);
+                grid.appendChild(btn);
+            });
+
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.classList.add('opacity-0', 'pointer-events-none');
+            nextBtn.classList.remove('opacity-100', 'pointer-events-auto');
+        }
+
+        function checkAnswer(selected, correct, button) {
+            if (selected === correct) {
+
+                const buttons = document.getElementById('options-grid').querySelectorAll('button');
+                buttons.forEach(b => b.disabled = true);
+
+                button.classList.remove('bg-slate-50', 'border-slate-300', 'text-slate-700', 'hover:bg-slate-100', 'hover:border-slate-400');
+                button.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-800');
+                
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('opacity-0', 'pointer-events-none');
+                nextBtn.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+
+                button.disabled = true;
+
+                button.classList.remove('bg-slate-50', 'border-slate-300', 'text-slate-700', 'hover:bg-slate-100', 'hover:border-slate-400');
+                button.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-400', 'opacity-70', 'cursor-not-allowed');
+                
+
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+        }
+
+
+        loadQuestion();
+    </script>
+</body>
+</html>
