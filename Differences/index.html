@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the Differences</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #f3f5f9;
+    color: #1f2937;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 720px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+  }
+  .progress { font-size: 14px; color: #6b7280; margin-bottom: 8px; }
+  .bar { height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; margin-bottom: 20px; }
+  .bar span { display: block; height: 100%; width: 0; background: #0d9488; transition: width .25s; }
+
+  .images { display: flex; gap: 16px; margin-bottom: 24px; }
+  .image-box {
+    flex: 1;
+    aspect-ratio: 1 / 1;
+    max-height: 220px;
+    border-radius: 12px;
+    background: #f4f5f7;
+    display: flex;
+    align-items: center; justify-content: center;
+    overflow: hidden;
+    padding: 8px;
+  }
+  .image-box .emoji { font-size: 88px; line-height: 1; }
+  .image-box svg { width: 72%; max-width: 155px; height: auto; }
+
+  .question { margin-bottom: 20px; }
+  .question label { display: block; font-weight: 400; font-size: 17px; margin-bottom: 8px; }
+  .question label b { font-weight: 700; }
+  .question input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+  }
+  .question input:focus { outline: 2px solid #99f6e4; border-color: #0d9488; }
+  .template { font-size: 19px; line-height: 2.4; }
+  .template select {
+    font-size: 17px;
+    padding: 6px 8px;
+    margin: 0 4px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #1f2937;
+  }
+  .template select:focus { outline: 2px solid #99f6e4; border-color: #0d9488; }
+  .template select.right { border: 2px solid #10b981; background: #ecfdf5; color: #065f46; }
+  .template select.wrong { border: 2px solid #f43f5e; background: #fff1f2; color: #9f1239; }
+  .check-row { display: flex; align-items: center; margin-top: 8px; min-height: 28px; }
+  .feedback { font-size: 17px; font-weight: 600; }
+  .feedback.good { color: #047857; }
+  .feedback.bad { color: #b91c1c; }
+  .result .ok { color: #047857; font-weight: 700; }
+  .result .no { color: #b91c1c; font-weight: 700; }
+  .result .correct { color: #6b7280; }
+
+  .nav { display: flex; justify-content: space-between; margin-top: 8px; gap: 8px; }
+  button {
+    padding: 10px 24px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #0d9488;
+    color: #fff;
+  }
+  button:hover { background: #0f766e; }
+  button:disabled { background: #c7c9d1; cursor: not-allowed; }
+  button.secondary { background: #e5e7eb; color: #1f2937; }
+  button.secondary:hover { background: #d1d5db; }
+  button.secondary:disabled { background: #f0f1f4; color: #a0a4ad; }
+
+  .qrow { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .qrow label { flex: 0 1 auto; margin-bottom: 0 !important; }
+  .speak-btn {
+    padding: 4px 10px; font-size: 18px; line-height: 1.2;
+    background: #e5e7eb; color: #1f2937; border-radius: 8px;
+  }
+  .speak-btn:hover { background: #d1d5db; }
+  .start { text-align: center; padding: 40px 0; }
+  .start h1 { margin: 0 0 12px; font-size: 28px; }
+  .start p { color: #6b7280; margin: 0 0 24px; font-size: 17px; }
+  .start button { font-size: 20px; padding: 14px 40px; }
+  #quiz { display: none; }
+
+  .result { display: none; }
+  .result h2 { margin-top: 0; }
+  .result .item { border-top: 1px solid #e5e7eb; padding: 12px 0; }
+  .result .item h3 { margin: 0 0 6px; font-size: 16px; font-weight: 400; }
+  .result .item h3 b { font-weight: 700; }
+  .result .item p { margin: 4px 0; font-size: 15px; }
+  .result .empty { color: #9ca3af; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="start" id="start">
+    <h1>Find the Differences</h1>
+    <p>Look at two pictures and finish the sentence.</p>
+    <button id="startBtn">Start ▶</button>
+  </div>
+
+  <div id="quiz">
+    <div class="progress" id="progress"></div>
+    <div class="bar"><span id="bar"></span></div>
+
+    <div class="images">
+      <div class="image-box" id="img1"></div>
+      <div class="image-box" id="img2"></div>
+    </div>
+
+    <div class="question">
+      <div class="qrow">
+        <label id="qlabel"></label>
+        <button class="speak-btn" id="speakBtn" title="Listen again" aria-label="Listen again">🔊</button>
+      </div>
+      <div class="template" id="template"></div>
+      <div class="check-row">
+        <span class="feedback" id="feedback"></span>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="secondary" id="backBtn">← Back</button>
+      <button id="nextBtn">Next →</button>
+    </div>
+  </div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+  const QUESTION_COUNT = 10;
+
+  /* =====================================================================
+     Pictures
+     ===================================================================== */
+  const svgWrap = (body, vb = "0 0 100 100") =>
+    `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+  const SVG_AIRSHIP = svgWrap(`
+    <path d="M30 30L10 8h14l20 18z" fill="#475569"/>
+    <path d="M30 50L10 72h14l20-18z" fill="#475569"/>
+    <path d="M26 37L4 34v12l22-3z" fill="#475569"/>
+    <ellipse cx="72" cy="40" rx="58" ry="22" fill="#94a3b8"/>
+    <ellipse cx="80" cy="31" rx="40" ry="7" fill="#cbd5e1"/>
+    <path d="M64 60v6M84 60v6" stroke="#334155" stroke-width="2"/>
+    <rect x="58" y="65" width="32" height="11" rx="5" fill="#334155"/>
+    <rect x="63" y="68" width="5" height="4" rx="1" fill="#e0f2fe"/>
+    <rect x="72" y="68" width="5" height="4" rx="1" fill="#e0f2fe"/>
+    <rect x="81" y="68" width="5" height="4" rx="1" fill="#e0f2fe"/>`, "0 0 140 90");
+
+  const SVG_HOT_AIR_BALLOON = svgWrap(`
+    <path d="M50 4C22 4 8 26 14 52c4 17 22 28 28 38h16c6-10 24-21 28-38C92 26 78 4 50 4z" fill="#ef4444"/>
+    <path d="M50 4C38 4 31 28 35 54c2 14 6 26 9 36h12c3-10 7-22 9-36C69 28 62 4 50 4z" fill="#facc15"/>
+    <path d="M50 4C46 4 43 30 45 56c1 13 2 24 3 34h4c1-10 2-21 3-34C57 30 54 4 50 4z" fill="#ef4444"/>
+    <rect x="41" y="87" width="18" height="4" rx="1" fill="#7f1d1d"/>
+    <path d="M43 91l2 11M57 91l-2 11" stroke="#78350f" stroke-width="1.5"/>
+    <rect x="42" y="102" width="16" height="13" rx="2" fill="#b45309"/>`, "0 0 100 120");
+  const SVG_PLATE = svgWrap(`
+    <circle cx="50" cy="50" r="45" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="50" cy="50" r="39" fill="none" stroke="#60a5fa" stroke-width="3"/>
+    <circle cx="50" cy="50" r="29" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>`);
+
+  const SVG_FORK = svgWrap(`
+    <g transform="rotate(-30 50 50)">
+      <rect x="36" y="4"  width="5" height="26" rx="2.5" fill="#9ca3af"/>
+      <rect x="44" y="4"  width="5" height="26" rx="2.5" fill="#9ca3af"/>
+      <rect x="51" y="4"  width="5" height="26" rx="2.5" fill="#9ca3af"/>
+      <rect x="59" y="4"  width="5" height="26" rx="2.5" fill="#9ca3af"/>
+      <path d="M36 26h28c0 12-6 18-10 22h-8c-4-4-10-10-10-22z" fill="#9ca3af"/>
+      <rect x="45" y="46" width="10" height="50" rx="5" fill="#6b7280"/>
+    </g>`);
+
+  const SVG_POT = svgWrap(`
+    <rect x="5"  y="50" width="15" height="7" rx="3.5" fill="#475569"/>
+    <rect x="80" y="50" width="15" height="7" rx="3.5" fill="#475569"/>
+    <rect x="16" y="40" width="68" height="46" rx="6" fill="#94a3b8"/>
+    <rect x="23" y="47" width="6" height="32" rx="3" fill="#fff" opacity=".35"/>
+    <path d="M12 41h76c0-10-17-17-38-17s-38 7-38 17z" fill="#64748b"/>
+    <rect x="44" y="16" width="12" height="9" rx="3" fill="#334155"/>`);
+  const SVG_TABLE = svgWrap(`
+    <rect x="28" y="40" width="6" height="40" fill="#6b4423"/>
+    <rect x="66" y="40" width="6" height="40" fill="#6b4423"/>
+    <rect x="6"  y="30" width="88" height="9" rx="2" fill="#c08552"/>
+    <rect x="6"  y="38" width="88" height="5" fill="#8b5a2b"/>
+    <rect x="11" y="43" width="8" height="47" fill="#8b5a2b"/>
+    <rect x="81" y="43" width="8" height="47" fill="#8b5a2b"/>`);
+
+  const SVG_WARDROBE = svgWrap(`
+    <rect x="22" y="86" width="7" height="8" fill="#6b4423"/>
+    <rect x="71" y="86" width="7" height="8" fill="#6b4423"/>
+    <rect x="16" y="4" width="68" height="84" rx="3" fill="#8b5a2b"/>
+    <rect x="20" y="8" width="29" height="76" rx="2" fill="#c08552"/>
+    <rect x="51" y="8" width="29" height="76" rx="2" fill="#c08552"/>
+    <rect x="43" y="40" width="3" height="13" rx="1.5" fill="#4b2e16"/>
+    <rect x="54" y="40" width="3" height="13" rx="1.5" fill="#4b2e16"/>`);
+
+  const SVG_BOOKSHELF = (() => {
+    const colors = ["#ef4444", "#3b82f6", "#22c55e", "#facc15", "#a855f7", "#f97316", "#14b8a6"];
+    const rows = [
+      [[7, 20], [6, 17], [8, 21], [6, 15], [7, 19], [5, 18]],
+      [[8, 18], [6, 21], [7, 16], [9, 20], [6, 17]],
+      [[6, 19], [8, 21], [7, 15], [6, 20], [8, 18], [6, 16]]
+    ];
+    const bottoms = [34, 62, 89];
+    let books = "", ci = 0;
+    rows.forEach((row, r) => {
+      let x = 21;
+      row.forEach(([w, h]) => {
+        books += `<rect x="${x}" y="${bottoms[r] - h}" width="${w}" height="${h}" rx="1" fill="${colors[ci++ % colors.length]}"/>`;
+        x += w + 1;
+      });
+    });
+    return svgWrap(`
+      <rect x="14" y="4" width="72" height="92" rx="2" fill="#8b5a2b"/>
+      <rect x="19" y="9" width="62" height="82" fill="#f3e3cc"/>
+      <rect x="19" y="34" width="62" height="5" fill="#8b5a2b"/>
+      <rect x="19" y="62" width="62" height="5" fill="#8b5a2b"/>
+      ${books}`);
+  })();
+
+  const SVG_DRESSER = (() => {
+    let drawers = "";
+    for (const y of [22, 45, 68]) {
+      drawers += `<rect x="16" y="${y}" width="68" height="19" rx="2" fill="#c08552"/>
+        <circle cx="38" cy="${y + 9.5}" r="2.8" fill="#4b2e16"/>
+        <circle cx="62" cy="${y + 9.5}" r="2.8" fill="#4b2e16"/>`;
+    }
+    return svgWrap(`
+      <rect x="16" y="88" width="7" height="7" fill="#6b4423"/>
+      <rect x="77" y="88" width="7" height="7" fill="#6b4423"/>
+      <rect x="10" y="14" width="80" height="6" rx="2" fill="#6b4423"/>
+      <rect x="12" y="18" width="76" height="72" rx="2" fill="#8b5a2b"/>
+      ${drawers}`);
+  })();
+
+  /* =====================================================================
+     Categories
+     name — with "a/an" (or none for plural / uncountable words)
+     pl: true — plural ("How ARE jeans different from…")
+     ===================================================================== */
+  const animals = [
+    { name: "a cat",       emoji: "🐈" },
+    { name: "a dog",       emoji: "🐕" },
+    { name: "a rabbit",    emoji: "🐇" },
+    { name: "a hamster",   emoji: "🐹" },
+    { name: "a cow",       emoji: "🐄" },
+    { name: "a pig",       emoji: "🐖" },
+    { name: "a sheep",     emoji: "🐑" },
+    { name: "a horse",     emoji: "🐎" },
+    { name: "a rooster",   emoji: "🐓" },
+    { name: "an elephant", emoji: "🐘" },
+    { name: "a lion",      emoji: "🦁" },
+    { name: "a giraffe",   emoji: "🦒" },
+    { name: "a bear",      emoji: "🐻" },
+    { name: "a fox",       emoji: "🦊" },
+    { name: "a monkey",    emoji: "🐒" },
+    { name: "an owl",      emoji: "🦉" },
+    { name: "a penguin",   emoji: "🐧" },
+    { name: "a duck",      emoji: "🦆" },
+    { name: "an eagle",    emoji: "🦅" },
+    { name: "a fish",      emoji: "🐟" },
+    { name: "a dolphin",   emoji: "🐬" },
+    { name: "a whale",     emoji: "🐋" },
+    { name: "an octopus",  emoji: "🐙" },
+    { name: "a crab",      emoji: "🦀" },
+    { name: "a butterfly", emoji: "🦋" },
+    { name: "a bee",       emoji: "🐝" },
+    { name: "an ant",      emoji: "🐜" },
+    { name: "a ladybird",  emoji: "🐞" }
+  ];
+
+  const plants = [
+    { name: "a tree",        emoji: "🌳" },
+    { name: "a fir tree",    emoji: "🌲" },
+    { name: "a palm tree",   emoji: "🌴" },
+    { name: "a tulip",       emoji: "🌷" },
+    { name: "a rose",        emoji: "🌹" },
+    { name: "a sunflower",   emoji: "🌻" },
+    { name: "a cactus",      emoji: "🌵" },
+    { name: "a houseplant",  emoji: "🪴" },
+    { name: "a clover leaf", emoji: "🍀" },
+    { name: "a maple leaf",  emoji: "🍁" }
+  ];
+
+  const furniture = [
+    { name: "a chair",            emoji: "🪑" },
+    { name: "a sofa",             emoji: "🛋️" },
+    { name: "a bed",              emoji: "🛏️" },
+    { name: "a table",            svg: SVG_TABLE },
+    { name: "a wardrobe",         svg: SVG_WARDROBE },
+    { name: "a bookcase",         svg: SVG_BOOKSHELF },
+    { name: "a chest of drawers", svg: SVG_DRESSER },
+    { name: "a mirror",           emoji: "🪞" }
+  ];
+
+  const clothes = [
+    { name: "a T-shirt", emoji: "👕" },
+    { name: "a jacket",  emoji: "🧥" },
+    { name: "a dress",   emoji: "👗" },
+    { name: "a shirt",   emoji: "👔" },
+    { name: "jeans",     emoji: "👖", pl: true },
+    { name: "shorts",    emoji: "🩳", pl: true },
+    { name: "socks",     emoji: "🧦", pl: true },
+    { name: "trainers",  emoji: "👟", pl: true },
+    { name: "boots",     emoji: "👢", pl: true },
+    { name: "a cap",     emoji: "🧢" },
+    { name: "a hat",     emoji: "🎩" },
+    { name: "gloves",    emoji: "🧤", pl: true },
+    { name: "a scarf",   emoji: "🧣" }
+  ];
+
+  const food = [
+    { name: "an apple",      emoji: "🍎" },
+    { name: "a banana",      emoji: "🍌" },
+    { name: "grapes",        emoji: "🍇", pl: true },
+    { name: "a strawberry",  emoji: "🍓" },
+    { name: "a watermelon",  emoji: "🍉" },
+    { name: "a lemon",       emoji: "🍋" },
+    { name: "a pear",        emoji: "🍐" },
+    { name: "a carrot",      emoji: "🥕" },
+    { name: "a cucumber",    emoji: "🥒" },
+    { name: "a tomato",      emoji: "🍅" },
+    { name: "a potato",      emoji: "🥔" },
+    { name: "an onion",      emoji: "🧅" },
+    { name: "broccoli",      emoji: "🥦" },
+    { name: "corn",          emoji: "🌽" },
+    { name: "bread",         emoji: "🍞" },
+    { name: "cheese",        emoji: "🧀" },
+    { name: "an ice cream",  emoji: "🍦" },
+    { name: "a cake",        emoji: "🎂" }
+  ];
+
+  const tools = [
+    { name: "a hammer",  emoji: "🔨" },
+    { name: "a spanner", emoji: "🔧" },
+    { name: "scissors",  emoji: "✂️", pl: true },
+    { name: "a ruler",   emoji: "📏" },
+    { name: "a torch",   emoji: "🔦" },
+    { name: "an axe",    emoji: "🪓" }
+  ];
+
+  const transport = [
+    { name: "a train",           emoji: "🚆" },
+    { name: "a bus",             emoji: "🚌" },
+    { name: "a car",             emoji: "🚗" },
+    { name: "a bicycle",         emoji: "🚲" },
+    { name: "a tram",            emoji: "🚋" },
+    { name: "a motorbike",       emoji: "🏍️" },
+    { name: "a ship",            emoji: "🚢" },
+    { name: "a boat",            emoji: "🛶" },
+    { name: "a yacht",           emoji: "⛵" },
+    { name: "a speedboat",       emoji: "🚤" },
+    { name: "a plane",           emoji: "✈️" },
+    { name: "a helicopter",      emoji: "🚁" },
+    { name: "an airship",        svg: SVG_AIRSHIP },
+    { name: "a hot air balloon", svg: SVG_HOT_AIR_BALLOON }
+  ];
+
+  const dishes = [
+    { name: "a plate",       svg: SVG_PLATE },
+    { name: "a fork",        svg: SVG_FORK },
+    { name: "a saucepan",    svg: SVG_POT },
+    { name: "a spoon",       emoji: "🥄" },
+    { name: "a frying pan",  emoji: "🍳" },
+    { name: "a teapot",      emoji: "🫖" },
+    { name: "a bowl",        emoji: "🥣" },
+    { name: "a glass",       emoji: "🥛" }
+  ];
+
+  const CATEGORIES = { animals, plants, furniture, clothes, food, tools, transport, dishes };
+
+  // How each category is said after "is" (one thing) and after "are" (plural)
+  const CATEGORY_WORDS = {
+    animals:   { one: "an animal",   many: "animals" },
+    plants:    { one: "a plant",     many: "plants" },
+    furniture: { one: "furniture",   many: "furniture" },
+    clothes:   { one: "clothing",    many: "clothes" },
+    food:      { one: "food",        many: "food" },
+    tools:     { one: "a tool",      many: "tools" },
+    transport: { one: "transport",   many: "transport" },
+    dishes:    { one: "kitchenware", many: "kitchenware" }
+  };
+  const catWord = (cat, t) => CATEGORY_WORDS[cat][t.pl ? "many" : "one"];
+  const be = t => t.pl ? "are" : "is";
+
+  /* =====================================================================
+     Making the questions
+     Every pair = two things from DIFFERENT categories (e.g. a cat and a chair).
+     No two questions use the same two categories, and no thing appears twice.
+     ===================================================================== */
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function pickCategoryPairs(count) {
+    const cats = Object.keys(CATEGORIES);
+    const maxUses = Math.ceil(count * 2 / cats.length);
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const combos = [];
+      for (let i = 0; i < cats.length; i++)
+        for (let j = i + 1; j < cats.length; j++) combos.push([cats[i], cats[j]]);
+      shuffle(combos);
+      const uses = {}, chosen = [];
+      for (const [a, b] of combos) {
+        if ((uses[a] || 0) < maxUses && (uses[b] || 0) < maxUses) {
+          chosen.push([a, b]);
+          uses[a] = (uses[a] || 0) + 1;
+          uses[b] = (uses[b] || 0) + 1;
+          if (chosen.length === count) return chosen;
+        }
+      }
+    }
+    return [];
+  }
+
+  function makeQuestions(count) {
+    const pools = {};
+    for (const c in CATEGORIES) pools[c] = shuffle(CATEGORIES[c].slice());
+    return pickCategoryPairs(count).map(pair => {
+      const [catA, catB] = shuffle(pair);
+      const a = pools[catA].pop(), b = pools[catB].pop();
+      return {
+        left: a, right: b, catA, catB,
+        question: `${a.pl ? "How are" : "How is"} ${a.name} <b>different</b> from ${b.name}?`
+      };
+    });
+  }
+
+  /* =====================================================================
+     Page
+     ===================================================================== */
+  const items = makeQuestions(QUESTION_COUNT);
+  const answers = items.map(() => ["", ""]);
+  const mistakes = items.map(() => 0);
+  const CAT_KEYS = Object.keys(CATEGORIES);
+
+  function selectHtml(id, t, chosen) {
+    const opts = CAT_KEYS.map(c =>
+      `<option value="${c}"${c === chosen ? " selected" : ""}>${catWord(c, t)}</option>`).join("");
+    return `<select id="${id}"><option value=""${chosen ? "" : " selected"}>choose…</option>${opts}</select>`;
+  }
+
+  // "A dog is [animal], but socks are [clothes]."
+  function sentence(it, ans) {
+    const A = it.left, B = it.right;
+    const w = (cat, t) => cat ? `<b>${catWord(cat, t)}</b>` : "…";
+    return `${cap(A.name)} ${be(A)} ${w(ans[0], A)}, but ${B.name} ${be(B)} ${w(ans[1], B)}.`;
+  }
+  let current = 0;
+
+  // ---------- Speech (English, UK voice if available) ----------
+  // onDone runs when the voice has finished (or straight away if there is no voice)
+  function speak(text, queue = false, onDone = null) {
+    if (!("speechSynthesis" in window)) { if (onDone) onDone(); return; }
+    if (!queue) window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB";
+    u.rate = 0.9;
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v => v.lang === "en-GB") || voices.find(v => v.lang && v.lang.startsWith("en"));
+    if (voice) u.voice = voice;
+    if (onDone) {
+      let done = false;
+      const finish = () => { if (!done) { done = true; clearTimeout(timer); onDone(); } };
+      // Safety net in case the browser never reports the end of speech
+      const timer = setTimeout(finish, 2500 + text.split(" ").length * 600);
+      u.onend = finish;
+      u.onerror = finish;
+    }
+    window.speechSynthesis.speak(u);
+  }
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+  const plain = html => html.replace(/<[^>]+>/g, "");
+
+  const $ = id => document.getElementById(id);
+  const cap = str => str.charAt(0).toUpperCase() + str.slice(1);
+
+  function renderImage(box, t) {
+    if (t.svg) box.innerHTML = t.svg;
+    else box.innerHTML = `<div class="emoji" aria-hidden="true">${t.emoji}</div>`;
+  }
+
+  function show(queueSpeech = false) {
+    const it = items[current];
+    $("progress").textContent = `Question ${current + 1} of ${items.length}`;
+    $("bar").style.width = ((current + 1) / items.length * 100) + "%";
+
+    renderImage($("img1"), it.left);
+    renderImage($("img2"), it.right);
+
+    $("qlabel").innerHTML = it.question;
+    const ans = answers[current];
+    $("template").innerHTML =
+      `${cap(it.left.name)} ${be(it.left)} ${selectHtml("selA", it.left, ans[0])}, ` +
+      `but ${it.right.name} ${be(it.right)} ${selectHtml("selB", it.right, ans[1])}.`;
+    $("feedback").textContent = "";
+    $("feedback").className = "feedback";
+    ["selA", "selB"].forEach(id => $(id).onchange = () => {
+      $(id).classList.remove("right", "wrong");
+      $("feedback").textContent = "";
+    });
+
+    speak(plain(it.question), queueSpeech);
+
+    $("backBtn").disabled = current === 0;
+    $("nextBtn").textContent = current === items.length - 1 ? "Finish ✓" : "Next →";
+  }
+
+  // Returns true when both words are right; otherwise shows what is wrong
+  function check() {
+    const it = items[current];
+    const pairs = [["selA", it.catA], ["selB", it.catB]];
+    if (pairs.some(([id]) => !$(id).value)) {
+      $("feedback").textContent = "Choose both words first.";
+      $("feedback").className = "feedback bad";
+      return false;
+    }
+    let allRight = true;
+    pairs.forEach(([id, cat]) => {
+      const ok = $(id).value === cat;
+      if (!ok) allRight = false;
+      $(id).classList.toggle("right", ok);
+      $(id).classList.toggle("wrong", !ok);
+    });
+    if (!allRight) {
+      mistakes[current]++;
+      $("feedback").textContent = "Not quite — try again.";
+      $("feedback").className = "feedback bad";
+    }
+    return allRight;
+  }
+
+  function save() { answers[current] = [$("selA").value, $("selB").value]; }
+
+  function showResult() {
+    let score = 0;
+    const html = items.map((it, i) => {
+      const m = mistakes[i];
+      if (m === 0) score++;
+      const note = m === 0 ? '<span class="ok">✓ first time</span>'
+        : `<span class="no">✓ after ${m} ${m === 1 ? "mistake" : "mistakes"}</span>`;
+      return `<div class="item">
+        <h3>${i + 1}. ${it.question}</h3>
+        <p>${sentence(it, [it.catA, it.catB])} ${note}</p>
+      </div>`;
+    }).join("");
+    $("result").innerHTML = `<h2>Right first time: ${score} / ${items.length}</h2>${html}
+      <div class="nav">
+        <button class="secondary" id="editBtn">← Go back</button>
+        <button id="newBtn">New questions ↻</button>
+      </div>`;
+    $("quiz").style.display = "none";
+    $("result").style.display = "block";
+    $("editBtn").onclick = () => {
+      $("result").style.display = "none";
+      $("quiz").style.display = "block";
+      show();
+    };
+    $("newBtn").onclick = () => location.reload();
+  }
+
+  $("speakBtn").onclick = () => speak(plain(items[current].question));
+
+  $("startBtn").onclick = () => {
+    $("start").style.display = "none";
+    $("quiz").style.display = "block";
+    show();
+  };
+
+  $("backBtn").onclick = () => {
+    save();
+    if (current > 0) { current--; show(); }
+  };
+
+  $("nextBtn").onclick = () => {
+    save();
+    if (!check()) return;
+    const it = items[current];
+    // Wait until the correct sentence has been read, then show the next pictures
+    $("nextBtn").disabled = true;
+    $("backBtn").disabled = true;
+    ["selA", "selB"].forEach(id => $(id).disabled = true);
+    $("feedback").textContent = "Well done! ✓";
+    $("feedback").className = "feedback good";
+    speak(plain(sentence(it, [it.catA, it.catB])), false, () => {
+      $("nextBtn").disabled = false;
+      if (current < items.length - 1) { current++; show(); }
+      else showResult();
+    });
+  };
+
+
+</script>
+</body>
+</html>
