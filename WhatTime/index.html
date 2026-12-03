@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What time is it? Clock game</title>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --card: #fffdf8;
+    --ink: #1d2433;
+    --muted: #6b7280;
+    --line: #ddd5c4;
+    --accent: #d9480f;
+    --ok: #2b8a3e;
+    --ok-bg: #e6f4e8;
+    --bad: #c92a2a;
+    --bad-bg: #fbe9e9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 14px 40px;
+  }
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 22px 22px 26px;
+    box-shadow: 0 10px 30px rgba(29, 36, 51, .08);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .top b { color: var(--ink); }
+  .dots { display: flex; gap: 6px; margin: 12px 0 18px; }
+  .dot {
+    flex: 1; height: 8px; border-radius: 4px; background: #e9e2d2;
+    transition: background .25s;
+  }
+  .dot.now { background: var(--ink); }
+  .dot.ok { background: var(--ok); }
+  .dot.bad { background: var(--bad); }
+  h1 {
+    font-size: 26px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-align: center;
+    letter-spacing: -.01em;
+  }
+  .clock-wrap { display: flex; justify-content: center; }
+  svg.clock { width: min(100%, 320px); height: auto; display: block; }
+  .hand { transition: transform .7s cubic-bezier(.3, 1.3, .5, 1); transform-origin: 150px 150px; }
+  .mins { opacity: 0; transition: opacity .25s; }
+  .show-mins .mins { opacity: 1; }
+  .hint-btn {
+    display: block;
+    margin: 10px auto 16px;
+    background: none;
+    border: 1px dashed var(--line);
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .hint-btn:hover { color: var(--ink); border-color: var(--muted); }
+  form { display: flex; gap: 10px; }
+  input#answer {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    letter-spacing: .04em;
+    padding: 10px 12px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+  }
+  input#answer::placeholder { color: #c5bca9; font-weight: 500; }
+  input#answer:focus { border-color: var(--ink); }
+  input#answer.ok { border-color: var(--ok); background: var(--ok-bg); }
+  input#answer.bad { border-color: var(--bad); background: var(--bad-bg); }
+  button.main {
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 0 22px;
+    min-height: 56px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #fff;
+    cursor: pointer;
+  }
+  button.main:hover { background: #2c3650; }
+  #mainBtn { flex: none; width: 150px; padding: 0; }
+  button.main:focus-visible, .hint-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .msg {
+    min-height: 54px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .msg:empty { background: none; }
+  .msg.ok { background: var(--ok-bg); color: var(--ok); }
+  .msg.bad { background: var(--bad-bg); color: var(--bad); }
+  .msg.info { background: #f1ecdf; color: var(--ink); }
+  .label { display: block; text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+
+  /* results */
+  .result { text-align: center; }
+  .result .big { font-size: 64px; font-weight: 800; line-height: 1; margin: 18px 0 6px; }
+  .result .big span { color: var(--muted); font-size: 34px; font-weight: 700; }
+  .result p { font-size: 18px; margin: 8px 0 20px; }
+  .review { list-style: none; padding: 0; margin: 0 0 22px; text-align: left; }
+  .review li {
+    display: flex; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; border-radius: 10px; font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .review li:nth-child(odd) { background: #f6f2e8; }
+  .review .r-ok { color: var(--ok); font-weight: 700; }
+  .review .r-bad { color: var(--bad); font-weight: 700; }
+  .hidden { display: none !important; }
+  @media (max-width: 380px) {
+    h1 { font-size: 22px; }
+    button.main { padding: 0 16px; font-size: 16px; }
+    #mainBtn { width: 124px; padding: 0; }
+    input#answer { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <section id="game">
+    <div class="top">
+      <span>Question <b id="qnum">1</b> of 10</span>
+      <span>Correct: <b id="score">0</b></span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <h1>What time does the clock show?</h1>
+    <div class="clock-wrap" id="clockWrap">
+      <svg class="clock" viewBox="0 0 300 300" role="img" aria-label="Clock with hands" id="clock"></svg>
+    </div>
+    <button type="button" class="hint-btn" id="hintBtn">Show minutes on the clock face</button>
+    <form id="form" autocomplete="off" novalidate>
+      <div style="flex:1;min-width:0">
+        <label class="label" for="answer">Type the time (hours : minutes)</label>
+        <div style="display:flex;gap:10px">
+          <input id="answer" type="text" placeholder="0:00" maxlength="5" aria-describedby="msg">
+          <button class="main" type="submit" id="mainBtn">Check</button>
+        </div>
+      </div>
+    </form>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="result" class="result hidden">
+    <h1>Game over!</h1>
+    <div class="big"><b id="finalScore">0</b><span> / 10</span></div>
+    <p id="finalText"></p>
+    <ul class="review" id="review"></ul>
+    <button class="main" type="button" id="againBtn" style="width:100%">Play again</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  var TOTAL = 10;
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- clock ----------
+  var clock = $('clock');
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function polar(r, deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return [150 + r * Math.cos(a), 150 + r * Math.sin(a)];
+  }
+  clock.appendChild(el('circle', { cx: 150, cy: 150, r: 144, fill: '#1d2433' }));
+  clock.appendChild(el('circle', { cx: 150, cy: 150, r: 136, fill: '#ffffff' }));
+  for (var i = 0; i < 60; i++) {
+    var big = i % 5 === 0;
+    var p1 = polar(big ? 121 : 127, i * 6), p2 = polar(133, i * 6);
+    clock.appendChild(el('line', {
+      x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+      stroke: big ? '#1d2433' : '#9aa1ad',
+      'stroke-width': big ? 3.5 : 1.5, 'stroke-linecap': 'round'
+    }));
+  }
+  for (var h = 1; h <= 12; h++) {
+    var p = polar(103, h * 30);
+    clock.appendChild(el('text', {
+      x: p[0], y: p[1], 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': 25, 'font-weight': 700, fill: '#1d2433',
+      'font-family': 'inherit'
+    }, h));
+    var q = polar(77, h * 30);
+    clock.appendChild(el('text', {
+      x: q[0], y: q[1], 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': 12, 'font-weight': 700, fill: '#d9480f', 'class': 'mins',
+      'font-family': 'inherit'
+    }, h === 12 ? '00' : h * 5));
+  }
+  var hourHand = el('line', {
+    x1: 150, y1: 162, x2: 150, y2: 88, stroke: '#1d2433',
+    'stroke-width': 8, 'stroke-linecap': 'round', 'class': 'hand'
+  });
+  var minHand = el('line', {
+    x1: 150, y1: 168, x2: 150, y2: 34, stroke: '#d9480f',
+    'stroke-width': 4.5, 'stroke-linecap': 'round', 'class': 'hand'
+  });
+  clock.appendChild(hourHand);
+  clock.appendChild(minHand);
+  clock.appendChild(el('circle', { cx: 150, cy: 150, r: 8, fill: '#1d2433' }));
+  clock.appendChild(el('circle', { cx: 150, cy: 150, r: 3, fill: '#ffffff' }));
+
+  function setClock(hh, mm) {
+    hourHand.style.transform = 'rotate(' + ((hh % 12) * 30 + mm * 0.5) + 'deg)';
+    minHand.style.transform = 'rotate(' + (mm * 6) + 'deg)';
+  }
+
+  // ---------- game ----------
+  var questions, idx, score, attempts, answered, results;
+  var input = $('answer'), msg = $('msg'), mainBtn = $('mainBtn');
+
+  function fmt(q) { return q.h + ':' + (q.m < 10 ? '0' : '') + q.m; }
+
+  function makeQuestions() {
+    var list = [], seen = {};
+    while (list.length < TOTAL) {
+      var hh = 1 + Math.floor(Math.random() * 12);
+      var mm = 1 + Math.floor(Math.random() * 59);
+      if (mm % 5 === 0) continue;            // minutes not multiples of 5
+      var key = hh + ':' + mm;
+      if (seen[key]) continue;
+      seen[key] = true;
+      list.push({ h: hh, m: mm });
+    }
+    return list;
+  }
+
+  function drawDots() {
+    var box = $('dots');
+    box.innerHTML = '';
+    for (var i = 0; i < TOTAL; i++) {
+      var d = document.createElement('div');
+      d.className = 'dot' + (i < results.length ? (results[i].ok ? ' ok' : ' bad') : i === idx ? ' now' : '');
+      box.appendChild(d);
+    }
+  }
+
+  function setMsg(text, kind) {
+    msg.textContent = text;
+    msg.className = 'msg' + (text ? ' ' + kind : '');
+  }
+
+  function showQuestion() {
+    var q = questions[idx];
+    attempts = 0;
+    answered = false;
+    setClock(q.h, q.m);
+    $('qnum').textContent = idx + 1;
+    $('score').textContent = score;
+    input.value = '';
+    input.className = '';
+    input.readOnly = false;
+    mainBtn.textContent = 'Check';
+    setMsg('', '');
+    drawDots();
+    input.focus();
+  }
+
+  function parse(text) {
+    var t = /^\s*(\d{1,2})\s*:\s*(\d{2})\s*$/.exec(text);
+    if (!t) return null;
+    var hh = parseInt(t[1], 10);
+    var mm = parseInt(t[2], 10);
+    if (hh > 23 || mm > 59) return null;
+    return { h: hh, m: mm };
+  }
+
+  function finishQuestion(ok, given) {
+    answered = true;
+    results.push({ q: questions[idx], ok: ok, given: given });
+    if (ok) score++;
+    $('score').textContent = score;
+    input.readOnly = true;
+    mainBtn.textContent = idx === TOTAL - 1 ? 'Results' : 'Next';
+    drawDots();
+    mainBtn.focus();
+  }
+
+  function check() {
+    var q = questions[idx];
+    var a = parse(input.value);
+    if (!a) {
+      input.className = '';
+      setMsg(/^\s*\d{3,4}\s*$/.test(input.value)
+        ? 'Put a colon between the hours and the minutes, e.g. 7:43'
+        : 'Type the hours, a colon and the minutes, e.g. 7:43', 'info');
+      input.focus();
+      return;
+    }
+    var given = a.h + ':' + (a.m < 10 ? '0' : '') + a.m;
+    var ok = a.m === q.m && a.h % 12 === q.h % 12;
+    if (ok) {
+      input.className = 'ok';
+      setMsg('Correct! It is ' + fmt(q), 'ok');
+      // a point counts if correct on the first or second try;
+      // you can always fix it, but later tries score no point
+      finishQuestion(attempts < 2, given);
+      return;
+    }
+    // a mistake can always be fixed: the correct answer is not shown
+    attempts++;
+    input.className = 'bad';
+    var tip = a.h % 12 === q.h % 12 ? 'The hours are right — check the minutes.'
+            : a.m === q.m ? 'The minutes are right — check the hours.'
+            : 'Try again.';
+    setMsg('Not quite. ' + tip, 'bad');
+    input.select();
+  }
+
+  function showResult() {
+    $('game').classList.add('hidden');
+    $('result').classList.remove('hidden');
+    $('finalScore').textContent = score;
+    $('finalText').textContent =
+      score === TOTAL ? 'Excellent! All your answers are correct.' :
+      score >= 8 ? 'Very good!' :
+      score >= 5 ? 'Not bad. A little more practice!' :
+      'Keep practising — you will get there.';
+    var ul = $('review');
+    ul.innerHTML = '';
+    results.forEach(function (r, i) {
+      var li = document.createElement('li');
+      var left = document.createElement('span');
+      left.textContent = (i + 1) + '. ' + fmt(r.q);
+      var right = document.createElement('span');
+      right.className = r.ok ? 'r-ok' : 'r-bad';
+      right.textContent = r.ok ? '✓ correct' : '✗ your answer: ' + r.given;
+      li.appendChild(left);
+      li.appendChild(right);
+      ul.appendChild(li);
+    });
+    $('againBtn').focus();
+  }
+
+  function start() {
+    questions = makeQuestions();
+    idx = 0;
+    score = 0;
+    results = [];
+    $('result').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    showQuestion();
+  }
+
+  // the child types the colon themselves
+  input.addEventListener('input', function () {
+    input.className = '';
+  });
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!answered) { check(); return; }
+    if (idx === TOTAL - 1) { showResult(); return; }
+    idx++;
+    showQuestion();
+  });
+
+  $('hintBtn').addEventListener('click', function () {
+    var on = $('clockWrap').classList.toggle('show-mins');
+    this.textContent = on ? 'Hide minutes on the clock face' : 'Show minutes on the clock face';
+  });
+
+  $('againBtn').addEventListener('click', start);
+
+  start();
+})();
+</script>
+</body>
+</html>
