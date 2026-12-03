@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24-Hour Time to AM/PM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Extra styles so the table fits nicely */
+        .compact-table td {
+            padding: 0.35rem 0.5rem;
+        }
+        button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        /* Hover only on devices with a mouse, and only before answering,
+           so it never hides the green / red answer colours on phones */
+        @media (hover: hover) {
+            .opt-btn:not(:disabled):hover { background-color: #f1f5f9; }
+        }
+        @media (max-width: 767px) {
+            .compact-table td { padding: 0.5rem 0.6rem; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row m-0 p-0">
+
+    <!-- Left side: Quiz -->
+    <div class="flex-1 flex flex-col md:justify-center items-center p-3 sm:p-6 md:overflow-y-auto relative">
+        <div id="quiz-container" class="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate-200 w-full max-w-md text-center">
+            <!-- Question number -->
+            <div id="question-counter" class="text-sm font-semibold text-slate-400 mb-1 uppercase tracking-wide">Question 1 / 10</div>
+            <h2 class="text-lg sm:text-xl font-semibold mb-4 sm:mb-5 text-slate-700" id="question-title">What time does the clock show?</h2>
+
+            <!-- Clock and part of the day -->
+            <div class="mb-5 sm:mb-6 flex flex-row items-center justify-center gap-4 sm:gap-8">
+                <div id="clock-container"></div>
+                <div id="part-badge" class="flex flex-col items-center justify-center px-4 sm:px-6 py-3 rounded-xl min-w-[100px]">
+                    <!-- Picture and text are added here by JS -->
+                </div>
+            </div>
+
+            <!-- Step 1: 24-hour format -->
+            <div id="step-1-container" class="mb-4">
+                <div id="options-grid-1" class="grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Step 2: AM / PM (appears after the correct answer) -->
+            <div id="step-2-container" class="hidden mt-6 pt-5 border-t border-slate-100">
+                <!-- Rule -->
+                <div class="bg-blue-50 border border-blue-200 p-3.5 rounded-xl text-blue-900 text-sm mb-4 text-left shadow-sm">
+                    <div class="mb-1.5"><b>night</b> or <b>morning</b> - <b>AM</b></div>
+                    <div><b>afternoon</b> or <b>evening</b> - <b>PM</b></div>
+                </div>
+
+                <p class="text-sm font-medium text-slate-700 mb-3">choose this time in am/pm format</p>
+                <div id="options-grid-2" class="grid grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- Next question button -->
+            <button id="next-btn" onclick="nextQuestion()" class="hidden mt-6 w-full py-4 sm:py-3 bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-700 transition">
+                Next question
+            </button>
+        </div>
+    </div>
+
+    <!-- Right side: 24-hour reference table -->
+    <div class="w-full md:w-[480px] bg-white border-t md:border-t-0 md:border-l border-slate-200 flex flex-col md:h-full md:overflow-hidden">
+        <!-- Mobile only: show / hide the table -->
+        <button id="table-toggle" onclick="toggleTable()" class="md:hidden w-full py-4 px-5 flex items-center justify-between font-semibold text-slate-700 bg-white active:bg-slate-50">
+            <span>🕒 24-hour time table</span>
+            <span id="table-arrow" class="text-slate-400 transition-transform">▼</span>
+        </button>
+        <div id="table-panel" class="hidden md:block flex-1 overflow-y-auto p-2 text-sm md:text-[0.8rem] lg:text-xs">
+            <table class="w-full border-collapse compact-table">
+                <tbody>
+                    <!-- NIGHT (4 hours) -->
+                    <tr class="border-b border-slate-100">
+                        <td class="font-mono text-slate-700 w-2/3">00:00 midnight</td>
+                        <td class="bg-gray-100 text-center rounded-tr-lg" rowspan="4">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="text-2xl mb-1">🌙</span>
+                                <span class="font-bold text-gray-700">night</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">01:00 one at night</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">02:00 two at night</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">03:00 three at night</td></tr>
+
+                    <!-- MORNING (8 hours) -->
+                    <tr class="border-b border-slate-100">
+                        <td class="font-mono text-slate-700">04:00 four in the morning</td>
+                        <td class="bg-green-100 text-center" rowspan="8">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="text-2xl mb-1">🌅</span>
+                                <span class="font-bold text-green-800">morning</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">05:00 five in the morning</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">06:00 six in the morning</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">07:00 seven in the morning</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">08:00 eight in the morning</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">09:00 nine in the morning</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">10:00 ten in the morning</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">11:00 eleven in the morning</td></tr>
+
+                    <!-- AFTERNOON (5 hours) -->
+                    <tr class="border-b border-slate-100">
+                        <td class="font-mono text-slate-700">12:00 twelve noon</td>
+                        <td class="bg-orange-100 text-center" rowspan="5">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="text-2xl mb-1">☀️</span>
+                                <span class="font-bold text-orange-800">afternoon</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">13:00 one in the afternoon</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">14:00 two in the afternoon</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">15:00 three in the afternoon</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">16:00 four in the afternoon</td></tr>
+
+                    <!-- EVENING (7 hours) -->
+                    <tr class="border-b border-slate-100">
+                        <td class="font-mono text-slate-700">17:00 five in the evening</td>
+                        <td class="bg-purple-100 text-center rounded-br-lg" rowspan="7">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="text-2xl mb-1">🌇</span>
+                                <span class="font-bold text-purple-800">evening</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">18:00 six in the evening</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">19:00 seven in the evening</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">20:00 eight in the evening</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">21:00 nine in the evening</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">22:00 ten in the evening</td></tr>
+                    <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">23:00 eleven in the evening</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { hour: 8, minute: 0, part: 'morning' },
+            { hour: 14, minute: 0, part: 'afternoon' },
+            { hour: 20, minute: 0, part: 'evening' },
+            { hour: 3, minute: 0, part: 'night' },
+            { hour: 10, minute: 0, part: 'morning' },
+            { hour: 16, minute: 0, part: 'afternoon' },
+            { hour: 23, minute: 0, part: 'evening' },
+            { hour: 6, minute: 0, part: 'morning' },
+            { hour: 13, minute: 0, part: 'afternoon' },
+            { hour: 2, minute: 0, part: 'night' }
+        ];
+
+        const partStyles = {
+            'morning': { icon: '🌅', style: 'bg-green-100 text-green-800 border border-green-200' },
+            'afternoon': { icon: '☀️', style: 'bg-orange-100 text-orange-800 border border-orange-200' },
+            'evening': { icon: '🌇', style: 'bg-purple-100 text-purple-800 border border-purple-200' },
+            'night': { icon: '🌙', style: 'bg-gray-100 text-gray-800 border border-gray-200' }
+        };
+
+        let currentIndex = 0;
+
+        function renderClockSvg(hour, minute) {
+            let svg = '<svg width="128" height="128" viewBox="0 0 160 160" class="mx-auto w-32 h-32 sm:w-36 sm:h-36">';
+            svg += '<circle cx="80" cy="80" r="72" fill="white" stroke="#cbd5e1" stroke-width="5"/>';
+            svg += '<circle cx="80" cy="80" r="4" fill="#334155"/>';
+
+            for (let i = 1; i <= 12; i++) {
+                let angle = (i * 30 - 90) * (Math.PI / 180);
+                let x = 80 + 54 * Math.cos(angle);
+                let y = 80 + 54 * Math.sin(angle);
+                svg += '<text x="' + x + '" y="' + (y + 5) + '" font-size="16" font-family="sans-serif" font-weight="bold" fill="#475569" text-anchor="middle">' + i + '</text>';
+            }
+
+            let hourAngle = ((hour % 12) * 30 + minute * 0.5 - 90) * (Math.PI / 180);
+            let hx = 80 + 36 * Math.cos(hourAngle);
+            let hy = 80 + 36 * Math.sin(hourAngle);
+            svg += '<line x1="80" y1="80" x2="' + hx + '" y2="' + hy + '" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>';
+
+            let minAngle = (minute * 6 - 90) * (Math.PI / 180);
+            let mx = 80 + 48 * Math.cos(minAngle);
+            let my = 80 + 48 * Math.sin(minAngle);
+            svg += '<line x1="80" y1="80" x2="' + mx + '" y2="' + my + '" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>';
+
+            svg += '</svg>';
+            return svg;
+        }
+
+        const BASE = ['bg-slate-50', 'border-slate-200', 'text-slate-700'];
+        const GOOD = ['bg-emerald-100', 'border-emerald-400', 'text-emerald-800'];
+        const BAD  = ['bg-rose-100', 'border-rose-400', 'text-rose-800'];
+        function markCorrect(b) { b.classList.remove(...BASE, ...BAD); b.classList.add(...GOOD); }
+        function markWrong(b)   { b.classList.remove(...BASE, ...GOOD); b.classList.add(...BAD); }
+        function clearMark(b)   { b.classList.remove(...GOOD, ...BAD); b.classList.add(...BASE); }
+
+        function format24(h, m) {
+            return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+        }
+
+        function formatAmPm(h) {
+            if (h === 0) return '12am';
+            if (h < 12) return h + 'am';
+            if (h === 12) return '12pm';
+            return (h - 12) + 'pm';
+        }
+
+        function loadQuestion() {
+            if (currentIndex >= questions.length) {
+                document.getElementById('quiz-container').innerHTML = `
+                    <h2 class="text-2xl font-bold text-slate-700 mb-2">Great job!</h2>
+                    <p class="text-slate-500">You have finished all the questions.</p>
+                `;
+                return;
+            }
+
+            // Update question number
+            document.getElementById('question-counter').innerText = 'Question ' + (currentIndex + 1) + ' / ' + questions.length;
+
+            const q = questions[currentIndex];
+            document.getElementById('clock-container').innerHTML = renderClockSvg(q.hour, q.minute);
+
+            const badge = document.getElementById('part-badge');
+            badge.className = 'flex flex-col items-center justify-center px-4 sm:px-6 py-3 rounded-xl min-w-[100px] shadow-sm ' + partStyles[q.part].style;
+            badge.innerHTML = '<span class="text-3xl mb-1">' + partStyles[q.part].icon + '</span><span class="font-bold text-sm tracking-wide">' + q.part.toUpperCase() + '</span>';
+
+            document.getElementById('step-2-container').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('step-1-container').classList.remove('hidden');
+
+            const correct24 = format24(q.hour, q.minute);
+            let options1 = [correct24];
+            while (options1.length < 4) {
+                let randomHour = Math.floor(Math.random() * 24);
+                if (randomHour === 0) continue;
+                let opt = format24(randomHour, 0);
+                if (!options1.includes(opt)) {
+                    options1.push(opt);
+                }
+            }
+            options1.sort(() => Math.random() - 0.5);
+
+            const grid1 = document.getElementById('options-grid-1');
+            grid1.innerHTML = '';
+            options1.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn py-3 px-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-lg font-semibold text-slate-700 transition shadow-sm';
+                btn.innerText = opt;
+                btn.onclick = () => checkStep1(opt, correct24, btn);
+                grid1.appendChild(btn);
+            });
+        }
+
+        function checkStep1(selected, correct, button) {
+            const buttons = document.getElementById('options-grid-1').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                markCorrect(button);
+                showStep2();
+            } else {
+                markWrong(button);
+                buttons.forEach(b => {
+                    if (b.innerText === correct) {
+                        markCorrect(b);
+                    }
+                });
+                setTimeout(loadQuestion, 1500);
+            }
+        }
+
+        function showStep2() {
+            const q = questions[currentIndex];
+            const correctAmPm = formatAmPm(q.hour);
+
+            let wrongAmPm = correctAmPm.includes('am') ? correctAmPm.replace('am', 'pm') : correctAmPm.replace('pm', 'am');
+
+            let options2 = [correctAmPm, wrongAmPm];
+            options2.sort(() => Math.random() - 0.5);
+
+            const grid2 = document.getElementById('options-grid-2');
+            grid2.innerHTML = '';
+            options2.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn py-3 px-4 bg-slate-50 border border-slate-200 rounded-xl font-mono text-lg font-semibold text-slate-700 transition shadow-sm';
+                btn.innerText = opt;
+                btn.onclick = () => checkStep2(opt, correctAmPm, btn);
+                grid2.appendChild(btn);
+            });
+
+            const step2 = document.getElementById('step-2-container');
+            step2.classList.remove('hidden');
+            scrollIntoViewOnMobile(step2);
+        }
+
+        function scrollIntoViewOnMobile(el) {
+            if (window.innerWidth < 768) {
+                setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+            }
+        }
+
+        function toggleTable() {
+            const panel = document.getElementById('table-panel');
+            const opened = panel.classList.toggle('hidden') === false;
+            document.getElementById('table-arrow').style.transform = opened ? 'rotate(180deg)' : '';
+            if (opened) scrollIntoViewOnMobile(panel);
+        }
+
+        function checkStep2(selected, correct, button) {
+            const buttons = document.getElementById('options-grid-2').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (selected === correct) {
+                markCorrect(button);
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                scrollIntoViewOnMobile(nextBtn);
+            } else {
+                markWrong(button);
+                buttons.forEach(b => {
+                    if (b.innerText === correct) {
+                        markCorrect(b);
+                    }
+                });
+                setTimeout(() => {
+                    buttons.forEach(b => b.disabled = false);
+                    clearMark(button);
+                }, 1200);
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            loadQuestion();
+            if (window.innerWidth < 768) window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
