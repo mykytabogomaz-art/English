@@ -461,9 +461,11 @@
     var vw = document.documentElement.clientWidth, vh = window.innerHeight;
     // One column everywhere; on laptop / landscape screens it is centred vertically
     document.body.classList.toggle("land", vw >= 900 && vw / vh >= 1.25);
-    // Natural (unscaled) page width; on iPad/laptop the page uses 80% of the screen width
+    // Natural (unscaled) page width. Laptop / landscape: at most 55% of the screen width;
+    // iPad upright: 80%; phones: full width
     var natW = 720;
-    var availW = (vw - padX) * (vw >= 600 ? 0.8 : 1);
+    var land = vw >= 900 && vw / vh >= 1.25;
+    var availW = (vw - padX) * (land ? 0.55 : (vw >= 600 ? 0.8 : 1));
     var zMax = 1.8;
     var target = vh * 0.8 - padY;
     function widthAt(z) { return Math.min(natW, availW / z); }
