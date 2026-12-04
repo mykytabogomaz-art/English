@@ -259,16 +259,8 @@
   /* Scale to the screen (set by fit() below) */
   #fitbox { position: relative; }
   #fitbox .app { transform-origin: top center; }
-  /* Widescreen: two columns, story left (comfortable line length), question right */
-  body.wide .app { max-width: none; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px 14px; align-items: stretch; }
-  body.wide header { grid-column: 1 / -1; }
-  body.wide { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
-  body.wide .story, body.wide .quiz { margin: 0; }
-  body.wide .quiz { justify-content: flex-start; }
-  body.wide .feedback { flex-direction: column; align-items: stretch; }
-  body.wide .feedback .ftxt { flex: none; }
-  body.wide .next { align-self: flex-end; }
-  body.wide .result { margin-block: auto; }
+  /* Laptop / landscape screens: centre the column vertically */
+  body.land { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
 </style>
 <div id="fitbox">
 <main class="app">
@@ -467,13 +459,12 @@
     var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    // Widescreen (laptop, iPad sideways): story and question side by side
-    var wide = vw >= 900 && vw / vh >= 1.25;
-    document.body.classList.toggle("wide", wide);
-    // Natural (unscaled) page width; on iPad/laptop the page uses 80% of the screen width (90% when side by side)
-    var natW = wide ? 960 : 720;
-    var availW = (vw - padX) * (wide ? 0.9 : (vw >= 600 ? 0.8 : 1));
-    var zMax = wide ? 2.6 : 1.8;
+    // One column everywhere; on laptop / landscape screens it is centred vertically
+    document.body.classList.toggle("land", vw >= 900 && vw / vh >= 1.25);
+    // Natural (unscaled) page width; on iPad/laptop the page uses 80% of the screen width
+    var natW = 720;
+    var availW = (vw - padX) * (vw >= 600 ? 0.8 : 1);
+    var zMax = 1.8;
     var target = vh * 0.8 - padY;
     function widthAt(z) { return Math.min(natW, availW / z); }
     if (!keep) {
