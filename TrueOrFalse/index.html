@@ -3,7 +3,7 @@
 <title>Read and Answer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   /* Layout: one narrow column. Title on top, the story card below it, the yellow question card under that. */
   :root {
@@ -256,6 +256,58 @@
     .feedback p { font-size: 13px; }
     .next { font-size: 14px; padding: 3px 12px 4px; }
   }
+  /* Colours and type matched to the "Before and After" page: light grey ground, white cards,
+     dark text, blue and orange accents, flat cards with thin borders; Golos Text */
+  html:root:not([data-theme-x]) {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f7fb, #15171c);
+    --card: light-dark(#fff, #1f232b);
+    --card-line: light-dark(#e2e5ec, #333946);
+    --ink: light-dark(#1b1e24, #eef0f4);
+    --soft: light-dark(#6a7180, #a3aab8);
+    --head: var(--ink);
+    --head-sub: var(--soft);
+    --blue: light-dark(#1f6fd1, #6aa8ff);
+    --blue-bg: light-dark(#e6f0fc, #1c2c45);
+    --orange: light-dark(#d9620c, #ffa25c);
+    --orange-bg: light-dark(#fdeee2, #45301f);
+    --mark: var(--orange-bg);
+    --mark-ink: var(--ink);
+    --q-bg: var(--card);
+    --q-line: var(--card-line);
+    --q-ink: var(--ink);
+    --pill: var(--bg);
+    --pill-ink: var(--soft);
+    --yes: light-dark(#1d8a4c, #2f9e62);
+    --no: light-dark(#c62f2f, #d64545);
+    --ok-bg: light-dark(#e3f5ea, #183326);
+    --ok-ink: light-dark(#1d8a4c, #5fd394);
+    --bad-bg: light-dark(#fbe7e7, #3d1f1f);
+    --bad-ink: light-dark(#c62f2f, #ff8080);
+    --next: var(--ink);
+    --dim: var(--card-line);
+    --font-display: "Golos Text", system-ui, sans-serif;
+    --font-body: "Golos Text", system-ui, sans-serif;
+  }
+  body { background-image: none; }
+  h1 { font-weight: 800; letter-spacing: -0.01em; }
+  .title-row svg path { stroke: var(--blue); }
+  .story, .quiz { border-width: 2px; box-shadow: none; }
+  .story-label { color: var(--soft); font-weight: 800; }
+  .story .s.hit { box-shadow: inset 0 -2px 0 var(--orange); }
+  .listen { background: var(--blue-bg); color: var(--blue); border: 0; font-weight: 600; }
+  .say { background: var(--blue-bg); border: 0; }
+  .pill { font-weight: 800; background: transparent; padding-inline: 0; }
+  .dots i.now { background: var(--ink); outline: 0; }
+  .statement { font-weight: 800; }
+  .btn { font-weight: 600; box-shadow: none; }
+  .btn.yes, .btn.no, .btn:active:not(:disabled) { box-shadow: none; }
+  .btn.picked { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .feedback strong { font-weight: 800; }
+  .feedback p { font-weight: 600; }
+  .next { color: var(--card); box-shadow: none; font-weight: 600; }
+  .score small { font-weight: 600; color: var(--soft); }
+  .stars svg path { stroke-width: 1.2; }
   /* Scale to the screen (set by fit() below) */
   #fitbox { position: relative; }
   #fitbox .app { transform-origin: top center; }
