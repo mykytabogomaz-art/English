@@ -129,7 +129,11 @@ const Q=[
 ];
 const norm=v=>v.trim().toLowerCase().replace(/\s+/g,' ').replace(/[.!?]$/,'');
 const voice=()=>{const vs=speechSynthesis.getVoices();return vs.find(v=>v.lang==='en-GB')||vs.find(v=>v.lang&&v.lang.startsWith('en'));};
-const say=t=>{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=voice();if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u);};
+let heard=false;
+const say=t=>{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';const v=voice();if(v)u.voice=v;u.rate=.9;u.onstart=()=>{heard=true;};speechSynthesis.speak(u);};
+// Browsers may block sound until the first tap or key press: then read the current question at that moment
+const firstTouch=()=>{['pointerdown','keydown'].forEach(ev=>document.removeEventListener(ev,firstTouch,true));if(!heard&&cur<Q.length)say(Q[cur].t);};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,firstTouch,true));
 const list=document.getElementById('list');
 list.innerHTML=Q.map((q,i)=>{
   const tiles=q.d==='a'
@@ -172,6 +176,7 @@ const show=i=>{
   pt.textContent='Question '+(i+1)+' of '+Q.length;
   document.getElementById('q'+i).classList.add('cur');
   document.getElementById('in'+i).focus();
+  say(Q[i].t);
 };
 const upd=()=>{pb.style.width=(done.size/Q.length*100)+'%';};
 
