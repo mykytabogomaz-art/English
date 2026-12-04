@@ -259,6 +259,16 @@
   /* Scale to the screen (set by fit() below) */
   #fitbox { position: relative; }
   #fitbox .app { transform-origin: top center; }
+  /* Widescreen: two columns, story left (comfortable line length), question right */
+  body.wide .app { max-width: none; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px 14px; align-items: stretch; }
+  body.wide header { grid-column: 1 / -1; }
+  body.wide { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+  body.wide .story, body.wide .quiz { margin: 0; }
+  body.wide .quiz { justify-content: flex-start; }
+  body.wide .feedback { flex-direction: column; align-items: stretch; }
+  body.wide .feedback .ftxt { flex: none; }
+  body.wide .next { align-self: flex-end; }
+  body.wide .result { margin-block: auto; }
 </style>
 <div id="fitbox">
 <main class="app">
@@ -445,7 +455,7 @@
 
   // Make the page fill about 80% of the screen height on bigger screens (iPad, laptop).
   // Phones keep the normal size. The tallest moment (with the feedback box) is measured.
-  var zoom = 1;
+  var zoom = 1, tallH = 0;
   function fit(keep) {
     var app = document.querySelector(".app"), box = document.getElementById("fitbox");
     var fb = document.getElementById("fb"), dummy = false;
@@ -456,23 +466,35 @@
     var cs = getComputedStyle(document.body);
     var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    var vw = document.documentElement.clientWidth;
-    // On iPad and laptop the page is 20% narrower than the screen allows; phones use the full width
-    var availW = (vw - padX) * (vw >= 600 ? 0.8 : 1);
-    var target = window.innerHeight * 0.8 - padY;
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    // Widescreen (laptop, iPad sideways): story and question side by side
+    var wide = vw >= 900 && vw / vh >= 1.25;
+    document.body.classList.toggle("wide", wide);
+    // Natural (unscaled) page width; on iPad/laptop the page uses 80% of the screen width (90% when side by side)
+    var natW = wide ? 960 : 720;
+    var availW = (vw - padX) * (wide ? 0.9 : (vw >= 600 ? 0.8 : 1));
+    var zMax = wide ? 2.6 : 1.8;
+    var target = vh * 0.8 - padY;
+    function widthAt(z) { return Math.min(natW, availW / z); }
     if (!keep) {
-      var z = 1;
-      for (var k = 0; k < 4; k++) {
-        app.style.width = Math.min(720, availW / z) + "px";
-        var h = app.offsetHeight;
-        z = Math.max(1, Math.min(1.8, z * target / (h * z)));
+      // Largest scale (1 to zMax) at which the page fits in 80% of the screen height
+      var lo = 1, hi = zMax;
+      app.style.width = widthAt(hi) + "px";
+      if (app.offsetHeight * hi <= target) lo = hi;
+      else for (var k = 0; k < 14; k++) {
+        var mid = (lo + hi) / 2;
+        app.style.width = widthAt(mid) + "px";
+        if (app.offsetHeight * mid <= target) lo = mid; else hi = mid;
       }
-      zoom = z;
+      zoom = lo;
     }
-    app.style.width = Math.min(720, availW / zoom) + "px";
+    app.style.width = widthAt(zoom) + "px";
+    if (!keep) tallH = app.offsetHeight;
+    app.style.width = widthAt(zoom) + "px";
     if (dummy) fb.innerHTML = "";
     app.style.transform = zoom > 1 ? "scale(" + zoom + ")" : "";
-    box.style.height = zoom > 1 ? (app.offsetHeight * zoom) + "px" : "";
+    // Keep room for the tallest moment so nothing jumps when the feedback appears
+    box.style.height = zoom > 1 ? (Math.max(tallH, app.offsetHeight) * zoom) + "px" : "";
   }
   window.addEventListener("resize", function () { fit(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); });
