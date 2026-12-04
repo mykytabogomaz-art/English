@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>He or She? 10 Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one calm column, one question per screen: text card, question, answer field, steady footer. */
+:root {
+  --bg: #e9eef2;
+  --card: #ffffff;
+  --ink: #14263a;
+  --muted: #5a6b7c;
+  --line: #cdd7e0;
+  --accent: #0f6e78;
+  --accent-ink: #ffffff;
+  --good: #1f7a45;
+  --good-bg: #dff2e6;
+  --hint: #8a5a00;
+  --hint-bg: #ffe9b3;
+  --font-display: "Unbounded", "Onest", system-ui, sans-serif;
+  --font-body: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101a24; --card: #1a2733; --ink: #e8eef4; --muted: #9fb0c0; --line: #33475a;
+    --accent: #4fb8c4; --accent-ink: #06222a;
+    --good: #7fd6a0; --good-bg: #173a27; --hint: #ffd27a; --hint-bg: #4a3a12;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101a24; --card: #1a2733; --ink: #e8eef4; --muted: #9fb0c0; --line: #33475a;
+  --accent: #4fb8c4; --accent-ink: #06222a;
+  --good: #7fd6a0; --good-bg: #173a27; --hint: #ffd27a; --hint-bg: #4a3a12;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 18px; line-height: 1.5;
+}
+main {
+  max-width: 620px; margin: 0 auto; padding: 20px 16px 40px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+header { display: flex; flex-direction: column; gap: 10px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 20px; margin: 0; text-wrap: balance; }
+.progress { display: flex; align-items: center; gap: 12px; }
+.count { font-family: var(--font-display); font-weight: 500; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dots { display: flex; gap: 5px; flex: 1; }
+.dots span { flex: 1; height: 8px; border-radius: 4px; background: var(--line); }
+.dots span.done { background: var(--good); }
+.dots span.now { background: var(--accent); }
+.story {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 20px; font-size: 23px; line-height: 1.55; margin: 0;
+}
+.story span { border-radius: 6px; padding: 0 2px; }
+.show-hint .story span { background: var(--hint-bg); box-shadow: 0 0 0 2px var(--hint-bg); font-weight: 600; }
+.question { font-size: 22px; font-weight: 600; margin: 0; text-wrap: balance; }
+form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+label { font-size: 16px; color: var(--muted); }
+input[type="text"] {
+  font: inherit; font-size: 22px; color: var(--ink); background: var(--card);
+  border: 2px solid var(--accent); border-radius: 14px;
+  min-height: 60px; padding: 12px 18px; width: 100%;
+}
+input[type="text"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+input[type="text"].right { background: var(--good-bg); border-color: var(--good); color: var(--good); font-weight: 600; }
+input[type="text"]:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
+button {
+  font: inherit; cursor: pointer; border-radius: 14px; border: 0;
+  min-height: 60px; padding: 12px 18px; text-align: center;
+  background: var(--accent); color: var(--accent-ink); font-size: 20px; font-weight: 600;
+}
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button[hidden] { display: none; }
+.feedback { min-height: 58px; font-size: 19px; margin: 0; display: flex; align-items: center; }
+.feedback.good { color: var(--good); font-weight: 600; }
+.feedback.hint { color: var(--hint); }
+.result { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px; display: flex; flex-direction: column; gap: 14px; }
+.result .big { font-family: var(--font-display); font-weight: 600; font-size: 40px; font-variant-numeric: tabular-nums; margin: 0; }
+.result p { margin: 0; }
+.pair { display: flex; flex-direction: column; gap: 12px; }
+.row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px;
+}
+.row .who { font-size: 22px; font-weight: 600; color: var(--ink); }
+.row .dash { font-size: 22px; color: var(--muted); }
+.row input[type="text"] { flex: 1; min-width: 140px; width: auto; }
+.row .note { flex-basis: 100%; font-size: 17px; color: var(--hint); margin: 0; }
+.row .note:empty, .qnote:empty { display: none; }
+.qnote { font-size: 17px; color: var(--hint); margin: 0; }
+form .question { margin-top: 6px; color: var(--ink); }
+input[type="text"].wrong { border-color: var(--hint); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// q/a = question about the story; ok = stems that make the answer right; no = stems of the other person's answer.
+// Each story has two people. p = [person, pronoun] in the order they appear in the text.
+// In t, the <span>s mark both people and both pronouns; they light up in the hint.
+var QUESTIONS = [
+  { t: "<span>Mia</span> and <span>Leo</span> went to the library. <span>She</span> took a book about dogs, and <span>he</span> took a book about space.",
+    p: [["Mia", "she"], ["Leo", "he"]],
+    q: "What did Leo take?", a: "A book about space", ok: ["space"], no: ["dog"] },
+  { t: "<span>Peter</span> and <span>Kate</span> were in the kitchen. <span>He</span> made a sandwich, and <span>she</span> made tea.",
+    p: [["Peter", "he"], ["Kate", "she"]],
+    q: "What did Kate make?", a: "Tea", ok: ["tea"], no: ["sandwich"] },
+  { t: "<span>Alice</span> and <span>Max</span> went to the zoo. <span>She</span> saw a monkey, and <span>he</span> saw a lion.",
+    p: [["Alice", "she"], ["Max", "he"]],
+    q: "What did Alice see?", a: "A monkey", ok: ["monkey"], no: ["lion"] },
+  { t: "<span>Henry</span> and <span>Zoe</span> were at school. <span>He</span> drew a house, and <span>she</span> drew a tree.",
+    p: [["Henry", "he"], ["Zoe", "she"]],
+    q: "What did Henry draw?", a: "A house", ok: ["house"], no: ["tree"] },
+  { t: "<span>Ivy</span> and <span>Noah</span> went to the shop. <span>She</span> bought milk, and <span>he</span> bought bread.",
+    p: [["Ivy", "she"], ["Noah", "he"]],
+    q: "Who bought bread?", a: "Noah", ok: ["noah"], no: ["ivy"] },
+  { t: "<span>Tim</span> and <span>Lily</span> played in the garden. <span>He</span> rode a bike, and <span>she</span> played with a ball.",
+    p: [["Tim", "he"], ["Lily", "she"]],
+    q: "What did Lily play with?", a: "A ball", ok: ["ball"], no: ["bike"] },
+  { t: "<span>Rose</span> and <span>Adam</span> were at the swimming pool. <span>She</span> jumped into the water, and <span>he</span> sat and read a comic.",
+    p: [["Rose", "she"], ["Adam", "he"]],
+    q: "Who jumped into the water?", a: "Rose", ok: ["rose"], no: ["adam"] },
+  { t: "<span>Luke</span> and <span>Nina</span> went to a farm. <span>He</span> fed the horses, and <span>she</span> fed the chickens.",
+    p: [["Luke", "he"], ["Nina", "she"]],
+    q: "What did Nina feed?", a: "The chickens", ok: ["chicken"], no: ["horse"] },
+  { t: "<span>Chloe</span> and <span>Jake</span> had a picnic. <span>She</span> brought juice, and <span>he</span> brought cookies.",
+    p: [["Chloe", "she"], ["Jake", "he"]],
+    q: "What did Jake bring?", a: "Cookies", ok: ["cookie"], no: ["juice"] },
+  { t: "<span>Will</span> and <span>Mary</span> went to the cinema. <span>He</span> ate popcorn, and <span>she</span> drank lemonade.",
+    p: [["Will", "he"], ["Mary", "she"]],
+    q: "What did Will eat?", a: "Popcorn", ok: ["popcorn"], no: ["lemonade"] }
+];
+var MAX_TRIES = 3;
+
+var app = document.getElementById("app");
+var index = 0, firstTry = 0, tries = 0;
+
+function el(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function normalize(s) {
+  return s.toLowerCase().replace(/[ʼ’`']/g, "'").replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function hasAny(text, stems) {
+  for (var i = 0; i < stems.length; i++) if (text.indexOf(stems[i]) !== -1) return true;
+  return false;
+}
+
+function header() {
+  var h = el("header");
+  h.appendChild(el("h1", "", "He or she?"));
+  var p = el("div", "progress");
+  var dots = el("div", "dots");
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    dots.appendChild(el("span", i < index ? "done" : (i === index ? "now" : "")));
+  }
+  p.appendChild(dots);
+  p.appendChild(el("div", "count", Math.min(index + 1, QUESTIONS.length) + " of " + QUESTIONS.length));
+  h.appendChild(p);
+  return h;
+}
+
+function showQuestion() {
+  var item = QUESTIONS[index];
+  tries = 0;
+  app.innerHTML = "";
+  app.className = "";
+  app.appendChild(header());
+  app.appendChild(el("p", "story", item.t));
+  app.appendChild(el("p", "question", "Write: he or she?"));
+
+  var form = el("form");
+  form.noValidate = true;
+  var pair = el("div", "pair");
+  var inputs = [], notes = [];
+  item.p.forEach(function (pp, i) {
+    var row = el("div", "row");
+    var who = el("label", "who", pp[0]);
+    who.htmlFor = "answer" + i;
+    row.appendChild(who);
+    row.appendChild(el("span", "dash", "is"));
+    var input = el("input");
+    input.type = "text";
+    input.id = "answer" + i;
+    input.lang = "en";
+    input.autocomplete = "off";
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("autocorrect", "off");
+    input.spellcheck = false;
+    input.setAttribute("enterkeyhint", "next");
+    row.appendChild(input);
+    var note = el("p", "note");
+    note.setAttribute("aria-live", "polite");
+    row.appendChild(note);
+    pair.appendChild(row);
+    inputs.push(input); notes.push(note);
+  });
+  [0, 1].forEach(function (i) {
+    inputs[i].addEventListener("keydown", function (e) {
+      if (e.key !== "Enter") return;
+      for (var j = i + 1; j < inputs.length; j++) if (!inputs[j].disabled) { e.preventDefault(); inputs[j].focus(); return; }
+    });
+  });
+  form.appendChild(pair);
+  var qLabel = el("label", "question", item.q);
+  qLabel.htmlFor = "answer2";
+  form.appendChild(qLabel);
+  var qInput = el("input");
+  qInput.type = "text";
+  qInput.id = "answer2";
+  qInput.lang = "en";
+  qInput.autocomplete = "off";
+  qInput.setAttribute("autocapitalize", "off");
+  qInput.setAttribute("autocorrect", "off");
+  qInput.spellcheck = false;
+  qInput.setAttribute("enterkeyhint", "done");
+  form.appendChild(qInput);
+  var qNote = el("p", "note qnote");
+  qNote.setAttribute("aria-live", "polite");
+  form.appendChild(qNote);
+  inputs.push(qInput); notes.push(qNote);
+  var check = el("button", "", "Check");
+  check.type = "submit";
+  form.appendChild(check);
+
+  function answerOf(i) { return i < 2 ? item.p[i][1] : item.a; }
+  function isRight(i, value) {
+    var v = normalize(value);
+    if (i < 2) return v === item.p[i][1];
+    return hasAny(v, item.ok) && !hasAny(v, item.no);
+  }
+
+  var feedback = el("p", "feedback");
+  feedback.setAttribute("aria-live", "polite");
+  var next = el("button", "", index === QUESTIONS.length - 1 ? "See my score" : "Next");
+  next.type = "button";
+  next.hidden = true;
+  next.onclick = function () { index++; index < QUESTIONS.length ? showQuestion() : showResult(); };
+
+  function finish() {
+    check.hidden = true;
+    app.className = "show-hint";
+    next.hidden = false;
+    next.focus();
+  }
+
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    var empty = -1;
+    inputs.forEach(function (inp, i) { if (empty < 0 && !inp.disabled && !normalize(inp.value)) empty = i; });
+    if (empty >= 0) {
+      feedback.className = "feedback hint";
+      feedback.textContent = "Write an answer in every box.";
+      inputs[empty].focus();
+      return;
+    }
+    var allRight = true;
+    inputs.forEach(function (inp, i) {
+      if (inp.disabled) return;
+      if (isRight(i, inp.value)) {
+        inp.className = "right"; inp.disabled = true; notes[i].textContent = "";
+      } else {
+        allRight = false;
+        inp.className = "wrong";
+        notes[i].textContent = i < 2 ? "Look at the story: is it he or she?" : "Look at the story again.";
+      }
+    });
+    if (allRight) {
+      if (tries === 0) firstTry++;
+      feedback.className = "feedback good";
+      feedback.textContent = "Well done!";
+      finish();
+      return;
+    }
+    tries++;
+    app.className = "show-hint";
+    feedback.className = "feedback hint";
+    if (tries >= MAX_TRIES) {
+      inputs.forEach(function (inp, i) {
+        if (inp.disabled) return;
+        inp.value = answerOf(i);
+        inp.className = "";
+        inp.disabled = true;
+        notes[i].textContent = i < 2 ? item.p[i][0] + " is " + item.p[i][1] + "." : "The answer is: " + item.a + ".";
+      });
+      feedback.textContent = "Look at the right answers.";
+      finish();
+    } else {
+      feedback.textContent = "Look at the yellow words and try again.";
+      for (var i = 0; i < inputs.length; i++) if (!inputs[i].disabled) { inputs[i].select(); break; }
+    }
+  };
+
+  app.appendChild(form);
+  app.appendChild(feedback);
+  app.appendChild(next);
+  inputs[0].focus();
+}
+
+function showResult() {
+  app.innerHTML = "";
+  app.className = "";
+  app.appendChild(header());
+  var r = el("div", "result");
+  r.appendChild(el("p", "", "Right first time:"));
+  r.appendChild(el("p", "big", firstTry + " of " + QUESTIONS.length));
+  r.appendChild(el("p", "", firstTry === QUESTIONS.length ? "Every answer was right. Brilliant work!" : "You got to the end. You can try again."));
+  var again = el("button", "", "Start again");
+  again.type = "button";
+  again.onclick = function () { index = 0; firstTry = 0; showQuestion(); };
+  r.appendChild(again);
+  app.appendChild(r);
+}
+
+showQuestion();
+</script>
+</body>
+</html>
