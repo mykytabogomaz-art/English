@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which One? Opposites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm worksheet in the same family as the other English pages.
+   IDEA: a picture card pair, like flash cards held up side by side; tap the one that answers.
+   PICTURE: two large drawn tiles (big apple / small apple, full glass / empty glass…).
+   COLOUR and TYPE: white ground, ink black, blue and orange accents; Onest throughout.
+   LAYOUT: title, instruction, progress bar, question card with two tiles. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#f2f3f5);--soft:light-dark(#5d626b,#a7adb7);--tile:light-dark(#f2f3f6,#e9ecf1);--line:light-dark(#e3e5ea,#30343c);--blue:#2563eb;--or:#e8711a;--orBg:light-dark(#fdeedd,#3a2716);--ok:#1f9d55;--bad:#dc3b2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:620px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:clamp(34px,8vw,46px);line-height:1.05;margin:0 0 8px;font-weight:900;letter-spacing:-.01em}
+.lead{color:var(--soft);margin:0 0 16px}
+.pill{display:inline-flex;flex-wrap:wrap;gap:6px 12px;font-weight:700;font-size:16px;padding:10px 16px;border-radius:14px;background:var(--orBg);color:var(--or);margin-bottom:22px}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-weight:700;font-size:14px;color:var(--soft)}
+.bar b{white-space:nowrap}
+.track{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--ink);border-radius:8px;transition:width .3s}
+</style>
+<main class="wrap">
+  <h1>Which one?</h1>
+  <p class="lead">Listen to the question and tap the right picture.</p>
+  <div class="pill"><span>big – small</span><span>full – empty</span><span>happy – sad</span><span>…</span></div>
+  <div class="bar"><b id="count">Question 1 of 15</b><span class="track"><i id="fill"></i></span></div>
+
+<style>
+.card{border:1.5px solid var(--line);border-radius:18px;padding:18px clamp(14px,3vw,24px) 20px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.qn{font-weight:800;font-size:13px;color:var(--soft);margin:0 0 6px}
+h2{font-size:clamp(22px,5vw,28px);line-height:1.2;margin:0 0 16px;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.say{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;flex:none}
+.say svg{width:20px;height:20px}
+.pics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,3vw,18px)}
+.pic{aspect-ratio:1;background:var(--tile);border:3px solid var(--line);border-radius:18px;padding:6%;cursor:pointer;display:grid;place-items:center;transition:transform .15s,border-color .15s}
+.pic:hover{transform:translateY(-2px)}
+.pic svg{width:100%;height:100%;display:block}
+.pic.ok{border-color:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent);animation:pop .5s}
+.pic.bad{border-color:var(--bad);animation:shake .4s}
+.pic.dim{opacity:.45}
+.pic:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:28px;margin:14px 0 0;font-weight:700;font-size:18px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.btn{min-height:48px;padding:8px 26px;border-radius:12px;border:0;font-weight:700;font-size:16px;cursor:pointer;background:var(--ink);color:var(--bg);margin-top:12px}
+.btn[hidden]{display:none}
+.end{text-align:center;padding:10px 0}
+.end .big{font-size:clamp(44px,10vw,60px);font-weight:900;line-height:1;margin:8px 0}
+</style>
+  <section class="card" id="card">
+    <p class="qn" id="qn">Question 1</p>
+    <h2><span id="question">Which apple is small?</span>
+      <button class="say" id="say" aria-label="Read the question aloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></h2>
+    <div class="pics" id="pics"></div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+    <button class="btn" id="next" hidden>Next</button>
+  </section>
+</main>
+
+<script>
+{
+const sit=(s,body)=>`<g transform="translate(${50-50*s} ${100-100*s}) scale(${s})">${body}</g>`;
+const APPLE=`<path d="M50 34c-14-9-40-6-40 24 0 24 18 40 29 38 7-1 9-3 11-3s4 2 11 3c11 2 29-14 29-38 0-30-26-33-40-24z" fill="#e0332b"/><path d="M50 34q0-16 7-22" stroke="#6b4423" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M55 24q15-13 26-4-11 13-26 4z" fill="#3c9a3f"/><ellipse cx="30" cy="52" rx="7" ry="10" fill="#fff" opacity=".4"/>`;
+const DOG=`<path d="M22 58q-12-4-12-16" stroke="#a96b35" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="24" y="64" width="7" height="34" rx="3" fill="#a96b35"/><rect x="58" y="64" width="7" height="34" rx="3" fill="#a96b35"/><ellipse cx="44" cy="62" rx="26" ry="15" fill="#c8894d"/><rect x="32" y="66" width="7" height="32" rx="3" fill="#c8894d"/><rect x="66" y="64" width="7" height="34" rx="3" fill="#c8894d"/><circle cx="74" cy="42" r="15" fill="#c8894d"/><path d="M64 32q-8 4-6 20 8-2 10-14z" fill="#8a5427"/><ellipse cx="88" cy="46" rx="6" ry="5" fill="#c8894d"/><circle cx="92" cy="44" r="3" fill="#222"/><circle cx="78" cy="38" r="2.6" fill="#222"/><path d="M84 52q-4 4-8 2" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const pencil=(x1,x2)=>`<rect x="${x1+12}" y="42" width="${x2-x1-22}" height="16" fill="#f6c51b"/><path d="M${x1+12} 42h${x2-x1-22}" stroke="#d9a90f" stroke-width="2"/><rect x="${x2-10}" y="42" width="4" height="16" fill="#b9b9b9"/><rect x="${x2-6}" y="42" width="6" height="16" rx="2" fill="#f07bb0"/><path d="M${x1+12} 42L${x1} 50l12 8z" fill="#f1d3a1"/><path d="M${x1+4} 47.5L${x1} 50l4 2.5z" fill="#333"/>`;
+const door=(w)=>{const x=50-w/2;return `<rect x="0" y="94" width="100" height="6" fill="#b9a48c"/><rect x="${x-4}" y="14" width="${w+8}" height="82" rx="2" fill="#8a5a2b"/><rect x="${x}" y="18" width="${w}" height="78" fill="#c98a4b"/><rect x="${x+5}" y="24" width="${w-10}" height="28" rx="2" fill="none" stroke="#a86b33" stroke-width="2"/><rect x="${x+5}" y="58" width="${w-10}" height="32" rx="2" fill="none" stroke="#a86b33" stroke-width="2"/><circle cx="${x+w-7}" cy="58" r="3" fill="#e9c46a"/>`};
+const book=(h)=>{const y=92-h;let lines='';for(let k=y+6;k<92-4;k+=4)lines+=`<path d="M22 ${k}h62" stroke="#e2d6bd" stroke-width="1"/>`;return `<rect x="14" y="${y-4}" width="74" height="${h+8}" rx="3" fill="#2f6fe0"/><rect x="20" y="${y}" width="68" height="${h}" fill="#fbf4e4"/>${lines}<rect x="12" y="${y-4}" width="8" height="${h+8}" rx="3" fill="#1f4fa8"/>`};
+const weight=(heavy)=>`<ellipse cx="50" cy="${heavy?93:88}" rx="${heavy?44:36}" ry="${heavy?5:10}" fill="#e76f51"/><path d="M38 ${heavy?44:38}a12 12 0 0 1 24 0" stroke="${heavy?'#2b2f36':'#9ad1f5'}" stroke-width="7" fill="none"/><path d="M24 ${heavy?90:80}q-2-34 26-36q28 2 26 36z" fill="${heavy?'#3a3f47':'#bfe3f9'}"/><text x="50" y="${heavy?78:68}" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="15" fill="${heavy?'#fff':'#2a6f97'}">${heavy?'10 kg':'1 kg'}</text>${heavy?'<path d="M14 70l-6-2M14 80l-7 1M86 70l6-2M86 80l7 1" stroke="#555" stroke-width="2.5" stroke-linecap="round"/>':''}`;
+const pool=(deep)=>{const b=deep?94:46;return `<rect x="0" y="30" width="100" height="70" fill="#a8774a"/><rect x="0" y="26" width="100" height="6" fill="#62a84a"/><rect x="18" y="30" width="64" height="${b-30}" fill="#fff"/><rect x="18" y="36" width="64" height="${b-36}" fill="#4aa3e0"/><path d="M18 40q8-3 16 0t16 0 16 0 16 0" stroke="#bfe3ff" stroke-width="2" fill="none"/><g transform="translate(40 24)"><ellipse cx="10" cy="10" rx="10" ry="6" fill="#f6c51b"/><circle cx="18" cy="3" r="5" fill="#f6c51b"/><path d="M22 3l5 1-5 2z" fill="#f2821d"/><circle cx="19" cy="2" r="1" fill="#222"/></g>`};
+const glass=(full)=>`<path d="M26 14h48l-6 80H32z" fill="#eaf6fd" stroke="#8fb3cc" stroke-width="3" stroke-linejoin="round"/>${full?'<path d="M28 20h44l-5.5 72H33.5z" fill="#5fb3ea"/><path d="M28 20q11 4 22 0t22 0" stroke="#bfe3ff" stroke-width="2.5" fill="none"/>':''}<path d="M34 24l3 60" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`;
+const plate=(n)=>{const P=[[50,62],[34,58],[66,58],[42,72],[58,72],[28,68],[72,68],[50,50],[38,46]];let s=`<ellipse cx="50" cy="66" rx="46" ry="24" fill="#d9dde3"/><ellipse cx="50" cy="64" rx="38" ry="18" fill="#fff"/>`;for(let i=0;i<n;i++){const[x,y]=P[i];s+=`<ellipse cx="${x}" cy="${y}" rx="9" ry="6" fill="#d39b4f" stroke="#b07a33" stroke-width="1.5"/><circle cx="${x-3}" cy="${y-1}" r="1.2" fill="#6b4423"/><circle cx="${x+3}" cy="${y+1}" r="1.2" fill="#6b4423"/>`}return s};
+const car=(isNew)=>{const c=isNew?'#e5392f':'#9a8f7c';return `${isNew?'':'<circle cx="6" cy="70" r="6" fill="#bbb" opacity=".8"/><circle cx="10" cy="62" r="4" fill="#ccc" opacity=".8"/>'}<path d="M8 80V64q0-6 6-7l14-2 12-14h26l14 14h6q6 0 6 7v18z" fill="${c}"/><path d="M42 45h11v12H31zM57 45h8l11 12H57z" fill="${isNew?'#cfeefc':'#b9c3c4'}"/>${isNew?'<path d="M14 62h60" stroke="#fff" stroke-width="2.5" opacity=".6"/><path d="M84 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM20 28l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#f6c51b"/>':'<circle cx="24" cy="70" r="3.5" fill="#8a4b1f"/><circle cx="60" cy="74" r="4.5" fill="#8a4b1f"/><rect x="70" y="62" width="12" height="9" fill="#c7b98e" stroke="#7a6a48" stroke-width="1.5"/><path d="M40 64l6 6-4 4" stroke="#5f5648" stroke-width="2" fill="none"/>'}<circle cx="28" cy="82" r="10" fill="#2a2a2a"/><circle cx="72" cy="82" r="10" fill="#2a2a2a"/><circle cx="28" cy="82" r="4" fill="#bbb"/><circle cx="72" cy="82" r="4" fill="#bbb"/>`};
+const RABBIT=`<path d="M2 50h18M6 60h16M2 70h14" stroke="#9aa5b1" stroke-width="3" stroke-linecap="round"/><ellipse cx="48" cy="64" rx="24" ry="14" fill="#e9e3d6"/><circle cx="24" cy="60" r="7" fill="#fff"/><path d="M60 72l18 12M36 74l-14 10" stroke="#e9e3d6" stroke-width="8" stroke-linecap="round"/><circle cx="74" cy="48" r="13" fill="#e9e3d6"/><ellipse cx="68" cy="24" rx="5" ry="16" fill="#e9e3d6" transform="rotate(-20 68 24)"/><ellipse cx="80" cy="24" rx="5" ry="16" fill="#e9e3d6" transform="rotate(10 80 24)"/><ellipse cx="80" cy="25" rx="2" ry="10" fill="#f4b6c8" transform="rotate(10 80 25)"/><circle cx="79" cy="45" r="2.5" fill="#222"/><circle cx="86" cy="51" r="2" fill="#f07bb0"/>`;
+const SNAIL=`<path d="M12 86q0-10 14-10h46q14 0 18-14" stroke="#c9b48a" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M84 60l-4-14M90 60l2-14" stroke="#c9b48a" stroke-width="3" stroke-linecap="round"/><circle cx="80" cy="45" r="3" fill="#222"/><circle cx="92" cy="45" r="3" fill="#222"/><circle cx="48" cy="56" r="24" fill="#d08a3c"/><path d="M48 56m0-4a4 4 0 1 1-4 4 8 8 0 0 1 8-8 12 12 0 0 1 12 12 16 16 0 0 1-16 16 20 20 0 0 1-20-20" stroke="#8a5427" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M4 96h92" stroke="#7cc142" stroke-width="4" stroke-linecap="round"/>`;
+const clockFace=(h)=>{let t='';for(let i=0;i<12;i++){const a=i*Math.PI/6;t+=`<line x1="${50+Math.sin(a)*24}" y1="${54-Math.cos(a)*24}" x2="${50+Math.sin(a)*(i%3?21:18)}" y2="${54-Math.cos(a)*(i%3?21:18)}" stroke="#333" stroke-width="${i%3?1.5:2.5}"/>`}const a=h*Math.PI/6;return `<circle cx="50" cy="54" r="30" fill="#3d7bd9"/><circle cx="50" cy="54" r="26" fill="#fff"/>${t}<path d="M50 54V34" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M50 54L${50+Math.sin(a)*14} ${54-Math.cos(a)*14}" stroke="#222" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="54" r="3" fill="#e5392f"/>`};
+const EARLY=`<rect x="0" y="0" width="100" height="100" rx="12" fill="#ffd9a8"/><circle cx="50" cy="100" r="30" fill="#ffb347"/><g stroke="#ffb347" stroke-width="3" stroke-linecap="round"><path d="M10 80l-6-3M90 80l6-3M18 64l-5-5M82 64l5-5"/></g><rect x="0" y="92" width="100" height="8" fill="#7cc142"/>${clockFace(6)}`;
+const LATE=`<rect x="0" y="0" width="100" height="100" rx="12" fill="#1d2a52"/><path d="M84 8a10 10 0 1 0 8 16 12 12 0 0 1-8-16z" fill="#f6e27a"/><g fill="#fff"><circle cx="12" cy="14" r="1.6"/><circle cx="28" cy="8" r="1.2"/><circle cx="66" cy="12" r="1.4"/><circle cx="10" cy="90" r="1.4"/><circle cx="90" cy="88" r="1.6"/><circle cx="86" cy="50" r="1.2"/></g>${clockFace(11)}`;
+const face=(old)=>`<rect x="38" y="66" width="24" height="16" fill="#f1c9a5"/><path d="M14 100q0-24 36-24t36 24z" fill="${old?'#7d8b98':'#2f6fe0'}"/>${old?'':'<path d="M22 44q-2-30 28-32t28 32q-6-18-28-18T22 44z" fill="#6b4423"/>'}<ellipse cx="50" cy="46" rx="24" ry="28" fill="#f6d2b0"/>${old?'<path d="M26 40q-4 10 2 20M74 40q4 10-2 20" stroke="#e6e6e6" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M36 30q14-4 28 0M38 36q12-3 24 0" stroke="#d9a982" stroke-width="1.5" fill="none"/><circle cx="41" cy="46" r="7" fill="none" stroke="#444" stroke-width="2"/><circle cx="59" cy="46" r="7" fill="none" stroke="#444" stroke-width="2"/><path d="M48 46h4" stroke="#444" stroke-width="2"/><path d="M40 62q10-6 20 0q-10 4-20 0z" fill="#e6e6e6"/><path d="M33 54l-3 2M67 54l3 2" stroke="#d9a982" stroke-width="1.5"/>':'<path d="M22 44q-2-30 28-32t28 32q-8-14-28-14T22 44z" fill="#6b4423"/>'}<circle cx="41" cy="46" r="2.5" fill="#222"/><circle cx="59" cy="46" r="2.5" fill="#222"/>${old?'':'<path d="M42 60q8 6 16 0" stroke="#b5503c" stroke-width="2.5" fill="none" stroke-linecap="round"/>'}`;
+const girl=(happy)=>`<path d="M20 50q-10 10-6 26M80 50q10 10 6 26" stroke="#e0a43a" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M18 100q0-22 32-22t32 22z" fill="#f07bb0"/><circle cx="50" cy="50" r="28" fill="#f6d2b0"/><path d="M22 46q0-26 28-26t28 26q-10-14-28-14T22 46z" fill="#e0a43a"/><circle cx="40" cy="48" r="3" fill="#222"/><circle cx="60" cy="48" r="3" fill="#222"/>${happy?'<path d="M36 60q14 14 28 0" stroke="#b5503c" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="58" r="4" fill="#f4a3a3" opacity=".7"/><circle cx="68" cy="58" r="4" fill="#f4a3a3" opacity=".7"/>':'<path d="M38 68q12-10 24 0" stroke="#b5503c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M34 42l10 3M66 42l-10 3" stroke="#6b4423" stroke-width="2.5" stroke-linecap="round"/><path d="M62 54q3 6 0 9q-3-3 0-9z" fill="#5fb3ea"/>'}`;
+const tree=(tall)=>tall?`<rect x="45" y="44" width="10" height="56" fill="#7a4b26"/><ellipse cx="50" cy="30" rx="18" ry="28" fill="#3a9c48"/><ellipse cx="44" cy="22" rx="5" ry="9" fill="#5bbd66" opacity=".6"/>`:`<rect x="45" y="80" width="10" height="20" fill="#7a4b26"/><ellipse cx="50" cy="72" rx="18" ry="14" fill="#3a9c48"/><ellipse cx="44" cy="68" rx="5" ry="5" fill="#5bbd66" opacity=".6"/>`;
+
+/* each pair: [first adj, picture], [second adj, picture], question, answer sentence */
+const PAIRS=[
+ {a:['big',sit(1,APPLE)],b:['small',sit(.5,APPLE)],q:w=>`Which apple is ${w}?`,s:w=>`This apple is ${w}.`},
+ {a:['large',sit(1,DOG)],b:['little',sit(.5,DOG)],q:w=>`Which dog is ${w}?`,s:w=>`This dog is ${w}.`},
+ {a:['tall',tree(true)],b:['short',tree(false)],q:w=>`Which tree is ${w}?`,s:w=>`This tree is ${w}.`},
+ {a:['long',pencil(4,96)],b:['short',pencil(28,72)],q:w=>`Which pencil is ${w}?`,s:w=>`This pencil is ${w}.`},
+ {a:['wide',door(64)],b:['narrow',door(26)],q:w=>`Which door is ${w}?`,s:w=>`This door is ${w}.`},
+ {a:['thick',book(44)],b:['thin',book(6)],q:w=>`Which book is ${w}?`,s:w=>`This book is ${w}.`},
+ {a:['heavy',weight(true)],b:['light',weight(false)],q:w=>`Which weight is ${w}?`,s:w=>`This weight is ${w}.`},
+ {a:['deep',pool(true)],b:['shallow',pool(false)],q:w=>`Which pool is ${w}?`,s:w=>`This pool is ${w}.`},
+ {a:['full',glass(true)],b:['empty',glass(false)],q:w=>`Which glass is ${w}?`,s:w=>`This glass is ${w}.`},
+ {a:['many',plate(9)],b:['few',plate(2)],q:w=>`Which plate has ${w} biscuits?`,s:w=>`This plate has ${w} biscuits.`},
+ {a:['old',car(false)],b:['new',car(true)],q:w=>`Which car is ${w}?`,s:w=>`This car is ${w}.`},
+ {a:['fast',RABBIT],b:['slow',SNAIL],q:w=>`Which animal is ${w}?`,s:w=>`This animal is ${w}.`},
+ {a:['early',EARLY],b:['late',LATE],q:w=>`Which time is ${w}?`,s:w=>w==='early'?`Six o’clock in the morning is early.`:`Eleven o’clock at night is late.`},
+ {a:['old',face(true)],b:['young',face(false)],q:w=>`Which man is ${w}?`,s:w=>`This man is ${w}.`},
+ {a:['happy',girl(true)],b:['sad',girl(false)],q:w=>`Which girl is ${w}?`,s:w=>`This girl is ${w}.`}
+];
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+const N=PAIRS.length;let qs=[],cur=0,tries=0,firstTry=0,done=0,tpl=$('card').innerHTML;
+
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function newGame(){
+  qs=shuffle(PAIRS).map(p=>{const askA=Math.random()<.5,left=Math.random()<.5;const tgt=askA?p.a:p.b,oth=askA?p.b:p.a;
+    return {q:p.q(tgt[0]),s:p.s(tgt[0]),pics:left?[tgt[1],oth[1]]:[oth[1],tgt[1]],right:left?0:1}});
+  cur=0;firstTry=0;done=0;show();
+}
+function prog(){$('count').textContent=cur>=N?`Done: ${N} of ${N}`:`Question ${cur+1} of ${N}`;$('fill').style.width=(100*done/N)+'%'}
+function show(){
+  const q=qs[cur];tries=0;$('card').innerHTML=tpl;
+  $('qn').textContent=`Question ${cur+1}`;$('question').textContent=q.q;
+  $('pics').innerHTML=q.pics.map((svg,i)=>`<button class="pic" data-i="${i}" aria-label="${i?'Right':'Left'} picture"><svg viewBox="0 0 100 100" aria-hidden="true">${svg}</svg></button>`).join('');
+  $('pics').querySelectorAll('.pic').forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  $('say').onclick=()=>speak(q.q);$('next').onclick=next;
+  prog();speak(q.q);
+}
+function choose(i){
+  const q=qs[cur],pics=$('pics').querySelectorAll('.pic'),fb=$('fb');
+  if(i===q.right){
+    if(tries===0)firstTry++;done++;
+    pics[i].classList.add('ok');pics[1-i].classList.add('dim');pics.forEach(p=>p.disabled=true);
+    fb.className='fb ok';fb.textContent='Yes! '+q.s;speak('Yes! '+q.s);
+    $('next').hidden=false;$('next').textContent=cur===N-1?'See my score':'Next';$('next').focus();prog();
+  }else{
+    tries++;pics[i].classList.remove('bad');void pics[i].offsetWidth;pics[i].classList.add('bad');fb.className='fb bad';
+    if(tries>=2){done++;pics[q.right].classList.add('ok');pics[i].classList.add('dim');pics.forEach(p=>p.disabled=true);
+      fb.textContent='Look: '+q.s;speak(q.s);$('next').hidden=false;$('next').textContent=cur===N-1?'See my score':'Next';prog()}
+    else{fb.textContent='Not this one. Try again!';speak('Try again')}
+  }
+}
+function next(){cur++;if(cur<N)show();else end()}
+function end(){prog();$('card').innerHTML=`<div class="end"><h2 style="justify-content:center">All done!</h2><p>Right first time:</p><p class="big">${firstTry} / ${N}</p><p>${firstTry===N?'Every answer was right. Brilliant work!':firstTry>=11?'Great work!':'Good try! Play again to practise more.'}</p><button class="btn" id="again">Play again</button></div>`;$('again').onclick=newGame}
+
+let unlocked=false;
+const unlock=()=>{if(unlocked)return;unlocked=true;try{if(!speechSynthesis.speaking&&cur<N)speak(qs[cur].q)}catch(e){}};
+document.addEventListener('pointerdown',unlock,{once:true,capture:true});document.addEventListener('keydown',unlock,{once:true,capture:true});
+newGame();
+}
+</script>
+</body>
+</html>
