@@ -203,10 +203,58 @@
   .next { font-size: 16px; padding: 6px 18px 8px; align-self: center; }
   .result { gap: 8px; padding-block: 0; }
   .stars svg { width: 30px; height: 30px; }
+  /* Smaller: everything within 80% of the screen height */
+  body { padding-block: 8px 12px; }
+  .app { gap: 8px; }
+  .title-row { gap: 8px; }
+  .title-row svg { width: 26px; height: 26px; }
+  h1 { font-size: clamp(20px, 4.5vw, 26px); }
+  .story { padding: 8px 14px 10px; }
+  .story-top { margin-bottom: 2px; }
+  .story-label { font-size: 12px; }
+  .listen { font-size: 13px; padding: 1px 10px; }
+  .story p.text { font-size: 15px; line-height: 1.42; }
+  .quiz { padding: 8px 14px 10px; gap: 7px; }
+  .pill { font-size: 12px; padding: 1px 10px; }
+  .dots i { width: 9px; height: 9px; }
+  .statement { font-size: clamp(16px, 3.6vw, 19px); line-height: 1.25; }
+  .say { font-size: 13px; padding: 2px 5px; border-radius: 8px; }
+  .answers { gap: 10px; }
+  .btn { font-size: 16px; padding: 5px 10px 6px; border-radius: 12px; gap: 6px; box-shadow: 0 3px 0 var(--yes-edge); }
+  .btn.no { box-shadow: 0 3px 0 var(--no-edge); }
+  .btn svg { width: 17px; height: 17px; }
+  .feedback { padding: 6px 10px; gap: 4px 8px; }
+  .feedback strong { font-size: 15px; }
+  .feedback p { font-size: 14px; line-height: 1.3; }
+  .next { font-size: 15px; padding: 4px 14px 5px; box-shadow: 0 3px 0 var(--next-edge); }
+  .score { font-size: 28px; }
+  .verdict { font-size: 16px; }
+  @media (max-width: 480px) {
+    .story, .quiz { padding-inline: 12px; }
+    .story p.text { font-size: 15px; }
+    .btn { font-size: 16px; padding-inline: 8px; }
+    .btn svg { width: 17px; height: 17px; }
+  }
   @media (max-width: 480px) {
     .story, .quiz { padding-inline: 14px; }
     .story p.text { font-size: 16px; }
     .btn { font-size: 18px; }
+  }
+  /* Short phone screens (e.g. iPhone SE) */
+  @media (max-height: 760px) {
+    body { padding-block: 4px 8px; }
+    .app { gap: 6px; }
+    h1 { font-size: 19px; }
+    .title-row svg { width: 22px; height: 22px; }
+    .story { padding: 6px 12px 8px; }
+    .story p.text { font-size: 13.5px; line-height: 1.35; }
+    .quiz { padding: 6px 12px 8px; gap: 5px; }
+    .statement { font-size: 16px; }
+    .btn { font-size: 15px; padding: 3px 8px 4px; }
+    .feedback { padding: 4px 8px; }
+    .feedback strong { font-size: 14px; }
+    .feedback p { font-size: 13px; }
+    .next { font-size: 14px; padding: 3px 12px 4px; }
   }
 </style>
 <main class="app">
@@ -219,13 +267,12 @@
       </svg>
       <h1>Read and Answer!</h1>
     </div>
-    <p class="sub">Read the story, then play “True or False”</p>
   </header>
 
   <section class="story" aria-labelledby="story-label">
     <div class="story-top">
       <p class="story-label" id="story-label">A Saturday at Grandma’s</p>
-      <button type="button" class="listen" id="listen">🔊 Listen to the story</button>
+      <button type="button" class="listen" id="listen">🔊 Listen</button>
     </div>
     <p class="text" id="story"></p>
   </section>
