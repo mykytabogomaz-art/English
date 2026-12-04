@@ -123,11 +123,6 @@
     background: #e5e7eb; color: #1f2937; border-radius: 8px;
   }
   .speak-btn:hover { background: #d1d5db; }
-  .start { text-align: center; padding: 40px 0; }
-  .start h1 { margin: 0 0 12px; font-size: 28px; }
-  .start p { color: #6b7280; margin: 0 0 24px; font-size: 17px; }
-  .start button { font-size: 20px; padding: 14px 40px; }
-  #quiz { display: none; }
 
   .result { display: none; }
   .result h2 { margin-top: 0; }
@@ -140,12 +135,6 @@
 </head>
 <body>
 <div class="card">
-  <div class="start" id="start">
-    <h1>Find the Differences</h1>
-    <p>Look at two pictures and write the missing words.</p>
-    <button id="startBtn">Start ▶</button>
-  </div>
-
   <div id="quiz">
     <div class="progress" id="progress"></div>
     <div class="bar"><span id="bar"></span></div>
@@ -631,11 +620,6 @@
 
   $("speakBtn").onclick = () => speak(plain(items[current].question));
 
-  $("startBtn").onclick = () => {
-    $("start").style.display = "none";
-    $("quiz").style.display = "block";
-    show();
-  };
 
   $("backBtn").onclick = () => {
     save();
@@ -659,7 +643,7 @@
     });
   };
 
-
+  show();
 </script>
 </body>
 </html>
