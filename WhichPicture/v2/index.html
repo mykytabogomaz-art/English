@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Picture? Supermarket Items</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#f2f3f5);--soft:light-dark(#5d626b,#a7adb7);--tile:light-dark(#f2f3f6,#1f2228);--line:light-dark(#e3e5ea,#30343c);--blue:#2563eb;--blueBg:light-dark(#e6efff,#1b2a48);--or:#e8711a;--orBg:light-dark(#fdeedd,#3a2716);--ok:#1f9d55;--bad:#dc3b2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:620px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:clamp(34px,8vw,46px);line-height:1.05;margin:0 0 8px;font-weight:900;letter-spacing:-.01em}
+.lead{color:var(--soft);margin:0 0 16px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.pill{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:10px 16px;border-radius:14px}
+.pill svg{width:40px;height:16px}
+.p2{background:var(--orBg);color:var(--or)}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-weight:700;font-size:14px;color:var(--soft)}
+.bar b{white-space:nowrap}
+.track{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--ink);border-radius:8px;transition:width .3s}
+</style>
+<main class="wrap">
+  <h1>Which picture?</h1>
+  <p class="lead">Look at the pictures. Count from the left and choose the right word. Press «Check» or Enter.</p>
+  <div class="pills">
+    <span class="pill p2">first <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8h34M29 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> second <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8h34M29 2l7 6-7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> third…</span>
+  </div>
+  <div class="bar"><b id="count">Question 1 of 10</b><span class="track"><i id="fill"></i></span></div>
+
+<style>
+.card{border:1.5px solid var(--line);border-radius:18px;padding:18px clamp(14px,3vw,24px) 20px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.ctop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.qn{font-weight:800;font-size:13px;color:var(--soft)}
+.dir{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--or);border:2px solid var(--or);border-radius:999px;padding:3px 12px}
+.dir svg{width:28px;height:12px}
+.row{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px;margin-bottom:6px}
+.it{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tile{width:100%;aspect-ratio:1;background:var(--tile);border:1.5px solid var(--line);border-radius:14px;display:grid;place-items:center;padding:8%}
+.tile svg{width:100%;height:100%;display:block}
+.it.pop .tile{border:2px solid var(--ok);animation:pop .6s ease 2}
+@keyframes pop{50%{transform:translateY(-6px)}}
+h2{font-size:clamp(20px,4.6vw,24px);line-height:1.2;margin:14px 0 12px;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.say{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:transparent;cursor:pointer;display:grid;place-items:center;flex:none}
+.say svg{width:20px;height:20px}
+.ans{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:clamp(19px,4.4vw,22px)}
+select{font-weight:600;font-size:18px;min-height:50px;padding:6px 40px 6px 14px;border-radius:12px;border:2px solid var(--blue);background:var(--bg);appearance:none;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat}
+select.ok{border-color:var(--ok);color:var(--ok)}select.bad{border-color:var(--bad);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{min-height:24px;margin:12px 0 0;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:48px;padding:8px 22px;border-radius:12px;border:0;font-weight:700;font-size:16px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn[hidden]{display:none}
+.end{text-align:center;padding:10px 0}
+.end .big{font-size:clamp(44px,10vw,60px);font-weight:900;line-height:1;margin:8px 0}
+</style>
+  <section class="card" id="room">
+    <div class="ctop"><span class="qn" id="qn">Question 1</span><span class="dir">Start here <svg viewBox="0 0 28 12" aria-hidden="true"><path d="M2 6h22M19 1.5l5 4.5-5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="row" id="row"></div>
+    <div id="q">
+      <h2><span id="question">Which picture shows an apple?</span>
+        <button class="say" id="say" aria-label="Read aloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></h2>
+      <div class="ans" id="ans"></div>
+      <p class="fb" id="fb" aria-live="polite"></p>
+      <div class="btns">
+        <button class="btn" id="check">Check</button>
+        <button class="btn" id="next" hidden>Next</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const ORD=['first','second','third','fourth','fifth'];
+const S = (body) => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+const UNC = ['bread','milk','cheese','fish','chocolate','juice','ice cream','water','butter','rice'];
+const ITEMS = [
+  { word: "apple", svg: S(`<path d="M50 30c-10-8-30-4-32 18-2 22 14 40 26 40 4 0 4-2 6-2s2 2 6 2c12 0 28-18 26-40-2-22-22-26-32-18z" fill="#d62828"/><path d="M50 30c0-8 2-14 6-18" stroke="#6e451f" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M54 20c8-8 18-6 20-4-2 8-12 12-20 4z" fill="#4caf50"/><path d="M28 46c0-6 4-10 8-11" stroke="#f08080" stroke-width="4" stroke-linecap="round" fill="none"/>`) },
+  { word: "banana", svg: S(`<path d="M20 22c2 40 22 62 62 58 6-1 8-8 2-10-30-2-40-18-42-46z" fill="#f6c915" stroke="#c9a00c" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 22l-2-8 10-2 2 10z" fill="#6e451f"/><path d="M30 28c4 28 18 38 40 42" stroke="#fbe27a" stroke-width="3" fill="none" stroke-linecap="round"/>`) },
+  { word: "orange", svg: S(`<circle cx="50" cy="55" r="34" fill="#f58a1f"/><circle cx="40" cy="45" r="2" fill="#e0750f"/><circle cx="58" cy="62" r="2" fill="#e0750f"/><circle cx="66" cy="44" r="2" fill="#e0750f"/><circle cx="42" cy="70" r="2" fill="#e0750f"/><circle cx="34" cy="38" r="5" fill="#fbb867" opacity=".7"/><path d="M50 22c0-4 0-6 2-8" stroke="#6e451f" stroke-width="3" stroke-linecap="round"/><path d="M52 24c8-10 20-8 24-4-4 10-16 12-24 4z" fill="#4caf50"/>`) },
+  { word: "tomato", svg: S(`<circle cx="50" cy="57" r="33" fill="#e63322"/><ellipse cx="38" cy="44" rx="7" ry="4" fill="#f58a80" opacity=".7" transform="rotate(-30 38 44)"/><path d="M50 26l6 8 10-4-4 9 9 5-10 2 1 9-8-6-8 6 1-9-10-2 9-5-4-9 10 4z" fill="#3f9a3c"/><path d="M50 26v-8" stroke="#3f9a3c" stroke-width="4" stroke-linecap="round"/>`) },
+  { word: "carrot", svg: S(`<path d="M30 34c-4-2-4 4 0 6L76 82c4 4 12 0 8-6z" fill="#f07f1a" transform="rotate(-8 50 55)"/><path d="M30 40c-8 0-14-4-20 4 6 10 22 6 30 0z" fill="none"/><path d="M26 30c-10-14-4-22 0-24 2 8 6 12 8 14 2-8 10-12 14-12-2 8-4 14-8 20z" fill="#4caf50"/><path d="M36 50l10 4M48 62l10 4M58 72l8 4" stroke="#c9650e" stroke-width="3" stroke-linecap="round"/>`) },
+  { word: "bread", svg: S(`<path d="M16 46c-6-20 10-30 34-30s40 10 34 30c-2 6-6 6-6 12v22c0 4-4 6-8 6H30c-4 0-8-2-8-6V58c0-6-4-6-6-12z" fill="#d89a4a"/><path d="M26 34c10-8 38-8 48 0" stroke="#f0c27a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 38l-6 12M52 36l-6 14M66 38l-6 12" stroke="#a96c25" stroke-width="3.5" stroke-linecap="round"/>`) },
+  { word: "milk", svg: S(`<path d="M30 30l20-14 20 14v62H30z" fill="#ffffff" stroke="#8aa4c0" stroke-width="3" stroke-linejoin="round"/><path d="M30 30h40v10H30z" fill="#dce8f5"/><path d="M50 16l20 14H30z" fill="#4a7fb5"/><rect x="30" y="50" width="40" height="30" fill="#4a7fb5"/><circle cx="50" cy="65" r="8" fill="#ffffff"/><path d="M45 66c3 3 7 3 10 0" stroke="#4a7fb5" stroke-width="2" fill="none"/>`) },
+  { word: "cheese", svg: S(`<path d="M10 62L82 30c4-2 8 0 8 4v30c0 4-2 6-6 6H16c-6 0-8-4-6-8z" fill="#f6c915" stroke="#c9a00c" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 62h80" stroke="#c9a00c" stroke-width="2.5"/><circle cx="34" cy="68" r="4" fill="#e0ad0a"/><circle cx="64" cy="70" r="3.5" fill="#e0ad0a"/><circle cx="74" cy="48" r="5" fill="#e0ad0a"/><circle cx="48" cy="54" r="3" fill="#e0ad0a"/>`) },
+  { word: "eggs", svg: S(`<path d="M10 56h80l-6 30H16z" fill="#c9b08c" stroke="#9c855f" stroke-width="2" stroke-linejoin="round"/><ellipse cx="32" cy="48" rx="13" ry="17" fill="#fbf3e2" stroke="#d9c9a5" stroke-width="2"/><ellipse cx="50" cy="48" rx="13" ry="17" fill="#f1dcb4" stroke="#d9c9a5" stroke-width="2"/><ellipse cx="68" cy="48" rx="13" ry="17" fill="#fbf3e2" stroke="#d9c9a5" stroke-width="2"/><path d="M12 58h76" stroke="#9c855f" stroke-width="2"/>`) },
+  { word: "fish", svg: S(`<path d="M12 50c14-22 40-26 58-10l18-14v48L70 60C52 76 26 72 12 50z" fill="#4a8fc4" stroke="#2f6a96" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 40c6 6 6 14 0 20M42 36c6 8 6 20 0 28" stroke="#8ec3e8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="26" cy="46" r="4" fill="#ffffff"/><circle cx="25" cy="46" r="2" fill="#16181d"/>`) },
+  { word: "strawberry", svg: S(`<path d="M50 90C22 74 14 52 18 40c4-10 20-10 32-6 12-4 28-4 32 6 4 12-4 34-32 50z" fill="#e0243c"/><g fill="#fbe27a"><ellipse cx="34" cy="50" rx="2" ry="3"/><ellipse cx="50" cy="48" rx="2" ry="3"/><ellipse cx="66" cy="50" rx="2" ry="3"/><ellipse cx="42" cy="62" rx="2" ry="3"/><ellipse cx="58" cy="62" rx="2" ry="3"/><ellipse cx="50" cy="74" rx="2" ry="3"/></g><path d="M50 34l-16-8 8-2-4-8 12 6 4-8 4 8 12-6-4 8 8 2z" fill="#3f9a3c"/>`) },
+  { word: "watermelon", svg: S(`<path d="M8 40h84c0 30-18 50-42 50S8 70 8 40z" fill="#2f8a3c"/><path d="M14 40h72c0 24-14 40-36 40S14 64 14 40z" fill="#f0f7e0"/><path d="M18 40h64c0 20-12 34-32 34S18 60 18 40z" fill="#e8394a"/><g fill="#2b2b2b"><ellipse cx="36" cy="50" rx="2.5" ry="4"/><ellipse cx="50" cy="56" rx="2.5" ry="4"/><ellipse cx="64" cy="50" rx="2.5" ry="4"/><ellipse cx="44" cy="45" rx="2" ry="3.5"/><ellipse cx="58" cy="45" rx="2" ry="3.5"/></g>`) },
+  { word: "grapes", svg: S(`<g fill="#7b3fa0" stroke="#5a2a78" stroke-width="1.5"><circle cx="34" cy="38" r="9"/><circle cx="52" cy="38" r="9"/><circle cx="70" cy="38" r="9"/><circle cx="43" cy="54" r="9"/><circle cx="61" cy="54" r="9"/><circle cx="52" cy="70" r="9"/></g><g fill="#b88bd6"><circle cx="31" cy="35" r="2.5"/><circle cx="49" cy="35" r="2.5"/><circle cx="67" cy="35" r="2.5"/><circle cx="40" cy="51" r="2.5"/><circle cx="58" cy="51" r="2.5"/><circle cx="49" cy="67" r="2.5"/></g><path d="M52 26c0-8 2-12 6-16" stroke="#6e451f" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M56 16c8-8 20-6 22-2-4 8-16 10-22 2z" fill="#4caf50"/>`) },
+  { word: "lemon", svg: S(`<path d="M8 52c0-4 6-4 10-8 10-14 32-18 48-10 12 6 18 16 24 18 2 2 2 4 0 6-6 2-12 12-24 18-16 8-38 4-48-10-4-4-10-8-10-14z" fill="#f7e03a" stroke="#d6bd16" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 40c10-6 22-6 30-2" stroke="#fdf3a0" stroke-width="4" fill="none" stroke-linecap="round"/>`) },
+  { word: "pear", svg: S(`<path d="M50 24c10 0 14 10 16 18 2 6 14 12 14 30 0 14-12 20-30 20S20 86 20 72c0-18 12-24 14-30 2-8 6-18 16-18z" fill="#9bc53d" stroke="#6f9422" stroke-width="2.5"/><path d="M50 24c0-6 2-10 6-14" stroke="#6e451f" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M56 16c8-6 16-4 18 0-4 6-14 8-18 0z" fill="#4caf50"/><path d="M36 60c0-6 4-10 8-12" stroke="#d4e89a" stroke-width="4" stroke-linecap="round" fill="none"/>`) },
+  { word: "cucumber", svg: S(`<rect x="8" y="34" width="84" height="32" rx="16" fill="#3f9a3c" stroke="#2b7228" stroke-width="2.5" transform="rotate(-20 50 50)"/><g fill="#6cc069" transform="rotate(-20 50 50)"><circle cx="26" cy="44" r="2.5"/><circle cx="40" cy="56" r="2.5"/><circle cx="54" cy="44" r="2.5"/><circle cx="68" cy="56" r="2.5"/><circle cx="80" cy="46" r="2.5"/></g>`) },
+  { word: "potato", svg: S(`<path d="M16 54c-4-16 12-30 34-30s38 10 34 30c-4 22-24 28-42 26-16-2-24-10-26-26z" fill="#c99a5b" stroke="#9c7234" stroke-width="2.5"/><g fill="#9c7234"><circle cx="36" cy="44" r="2.5"/><circle cx="58" cy="38" r="2.5"/><circle cx="68" cy="58" r="2.5"/><circle cx="44" cy="66" r="2.5"/></g>`) },
+  { word: "cake", svg: S(`<rect x="14" y="52" width="72" height="34" rx="4" fill="#e9b872"/><path d="M14 52h72v10c-6 6-10-2-16 4s-10-2-16 4-10-2-16 4-10-2-16 4-8-2-8 0z" fill="#ffffff"/><rect x="14" y="70" width="72" height="6" fill="#c0504d"/><path d="M14 52c0-14 16-18 36-18s36 4 36 18z" fill="#f4a3c0"/><rect x="48" y="20" width="4" height="14" fill="#4a7fb5"/><path d="M50 8c-4 4-4 8 0 10 4-2 4-6 0-10z" fill="#ffb703"/>`) },
+  { word: "ice cream", svg: S(`<path d="M30 52h40L50 94z" fill="#e0a85a" stroke="#b9823a" stroke-width="2.5" stroke-linejoin="round"/><path d="M38 58l12 26M62 58L50 84M30 52l24 32M70 52L46 84" stroke="#b9823a" stroke-width="1.5"/><circle cx="50" cy="40" r="22" fill="#f4a3c0"/><circle cx="36" cy="46" r="3" fill="#ffffff" opacity=".6"/><path d="M30 46c0 8 40 8 40 0" stroke="#e57aa0" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="50" cy="14" r="6" fill="#d62828"/>`) },
+  { word: "juice", svg: S(`<path d="M28 20h44l-4 70H32z" fill="#f58a1f" stroke="#c9650e" stroke-width="2.5" stroke-linejoin="round"/><path d="M29 20h42l-1 14H28z" fill="#ffffff" opacity=".6"/><path d="M62 4L52 36" stroke="#d62828" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="62" r="7" fill="#fbb867"/><path d="M36 62h8M40 58v8" stroke="#f58a1f" stroke-width="1.5"/>`) },
+  { word: "water", svg: S(`<rect x="42" y="6" width="16" height="10" rx="2" fill="#2563eb"/><path d="M42 16h16v8c14 6 18 14 18 24v38c0 4-4 8-8 8H32c-4 0-8-4-8-8V48c0-10 4-18 18-24z" fill="#cfe8f5" stroke="#6b9fc4" stroke-width="2.5" stroke-linejoin="round"/><rect x="25" y="48" width="50" height="22" fill="#4a8fc4"/><path d="M34 80c4 2 8 2 12 0" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 58h32" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>`) },
+  { word: "chocolate", svg: S(`<rect x="20" y="10" width="60" height="80" rx="5" fill="#6e3b1f" stroke="#4a2410" stroke-width="2.5"/><g stroke="#4a2410" stroke-width="2.5"><path d="M20 37h60M20 63h60M40 10v80M60 10v80"/></g><path d="M24 14h12v20H24z" fill="#8a5232" opacity=".6"/><path d="M14 26l14 4v14l-14-4z" fill="#d62828" opacity="0"/>`) },
+  { word: "butter", svg: S(`<path d="M12 46l22-14h54l-22 14z" fill="#fbe27a"/><rect x="12" y="46" width="54" height="30" fill="#f6c915" stroke="#c9a00c" stroke-width="2"/><path d="M66 46l22-14v30L66 76z" fill="#e0ad0a" stroke="#c9a00c" stroke-width="2"/><path d="M18 56h42M18 66h30" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`) },
+  { word: "sausage", svg: S(`<path d="M14 66c-6-14 4-26 16-30l40-22c10-4 20 4 16 16-2 6-4 8-8 12L40 82c-12 8-22 4-26-16z" fill="#c8553d" stroke="#8f3524" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 52l30-18" stroke="#e48a76" stroke-width="4" stroke-linecap="round"/>`) },
+  { word: "can", svg: S(`<path d="M24 22v60c0 6 12 10 26 10s26-4 26-10V22z" fill="#c7ced6" stroke="#7d8b98" stroke-width="2.5"/><ellipse cx="50" cy="22" rx="26" ry="9" fill="#e6eaee" stroke="#7d8b98" stroke-width="2.5"/><rect x="24" y="38" width="52" height="38" fill="#d62828"/><circle cx="50" cy="57" r="11" fill="#ffffff"/><path d="M50 49c-5 4-5 10 0 14 5-4 5-10 0-14z" fill="#d62828"/>`) },
+  { word: "cereal", svg: S(`<path d="M24 14h50l6 8v70H24z" fill="#4a8fc4" stroke="#2f6a96" stroke-width="2.5" stroke-linejoin="round"/><path d="M74 14l6 8H74z" fill="#2f6a96"/><circle cx="50" cy="48" r="20" fill="#f6c915"/><circle cx="50" cy="48" r="9" fill="#4a8fc4"/><circle cx="50" cy="48" r="20" fill="none" stroke="#d6a40c" stroke-width="2"/><rect x="32" y="74" width="36" height="8" rx="2" fill="#ffffff"/>`) }
+];
+const art=w=>(/s$/.test(w)||UNC.includes(w))?w:(/^[aeiou]/.test(w)?'an ':'a ')+w;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let deck=[];
+function makeQ(n){
+  if(deck.length<n)deck=shuffle(ITEMS);
+  const set=deck.splice(0,n),k=Math.floor(Math.random()*n);
+  return {word:set[k].word,k,items:set.map(x=>({svg:x.svg}))};
+}
+const ROUND=10;let qs=[],cur=0,tries=0,res=[];
+const $=id=>document.getElementById(id);
+function newGame(){
+  deck=[];qs=Array.from({length:ROUND},()=>makeQ(Math.random()<.5?4:5));cur=0;res=[];render();
+}
+function render(){
+  const q=qs[cur];tries=0;
+  $('q').innerHTML=$('q').dataset.tpl||($('q').dataset.tpl=$('q').innerHTML);bind();
+  $('question').textContent=`Which picture shows ${art(q.word)}?`;
+  const n=q.items.length;$('row').style.setProperty('--n',n);
+  $('row').innerHTML=q.items.map((it,i)=>`<div class="it"><div class="tile" role="img" aria-label="picture ${i+1}">${it.svg}</div></div>`).join('');
+  $('ans').innerHTML=`<span>The</span><select id="sel" aria-label="Choose a word"><option value="">choose…</option>${ORD.slice(0,n).map(o=>`<option>${o}</option>`).join('')}</select><span>picture shows ${art(q.word)}.</span>`;
+  prog();
+  speak($('question').textContent);
+}
+function prog(){$('count').textContent=cur>=ROUND?`Done: ${ROUND} of ${ROUND}`:`Question ${cur+1} of ${ROUND}`;$('fill').style.width=(100*(res.filter(r=>r!==undefined).length)/ROUND)+'%';if($('qn'))$('qn').textContent=cur>=ROUND?'Score':`Question ${cur+1}`}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function check(){
+  const q=qs[cur],sel=$('sel'),fb=$('fb');
+  if(!sel.value){fb.className='fb bad';fb.textContent='Choose a word first.';return}
+  sel.classList.remove('bad');void sel.offsetWidth;
+  if(sel.value===ORD[q.k]){
+    if(res[cur]===undefined)res[cur]=tries===0;
+    sel.classList.add('ok');sel.disabled=true;fb.className='fb ok';
+    const s=`The ${ORD[q.k]} picture shows ${art(q.word)}.`;fb.textContent='Well done! '+s;speak(s);
+    $('row').children[q.k].classList.add('pop');$('check').hidden=true;$('next').hidden=false;$('next').textContent=cur===ROUND-1?'See score':'Next';$('next').focus();
+  }else{
+    tries++;sel.classList.add('bad');fb.className='fb bad';
+    if(tries>=2){res[cur]=false;fb.textContent=`Look again: count from the left. It is the ${ORD[q.k]} one.`;$('row').children[q.k].classList.add('pop')}
+    else fb.textContent='Not quite. Count from the left and try again.';
+  }
+  prog();
+}
+function next(){if(cur<ROUND-1){cur++;render()}else end()}
+function end(){
+  const sc=res.filter(r=>r===true).length;
+  $('row').querySelectorAll('.it').forEach(e=>e.classList.add('pop'));
+  $('q').innerHTML=`<div class="end"><h2>All done!</h2><p class="big">${sc} / ${ROUND}</p><p>${sc===ROUND?'Perfect, every answer right first time!':sc>=7?'Great work!':'Good try! Play again to practise more.'}</p><div class="btns" style="justify-content:center"><button class="btn" id="again">Play again</button></div></div>`;
+  $('again').onclick=newGame;cur=ROUND;prog();
+}
+function bind(){
+  $('check').onclick=check;$('next').onclick=next;
+  $('say').onclick=()=>speak($('question').textContent);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const c=$('check'),n=$('next');if(c&&!c.hidden)check();else if(n&&!n.hidden)next()}});
+let unlocked=false;
+const unlock=()=>{if(unlocked)return;unlocked=true;try{if(!speechSynthesis.speaking&&cur<ROUND)speak($('question').textContent)}catch(e){}};
+document.addEventListener('pointerdown',unlock,{once:true,capture:true});document.addEventListener('keydown',unlock,{once:true,capture:true});
+newGame();
+}
+</script>
+</body>
+</html>
