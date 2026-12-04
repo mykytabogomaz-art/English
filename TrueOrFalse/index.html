@@ -256,7 +256,11 @@
     .feedback p { font-size: 13px; }
     .next { font-size: 14px; padding: 3px 12px 4px; }
   }
+  /* Scale to the screen (set by fit() below) */
+  #fitbox { position: relative; }
+  #fitbox .app { transform-origin: top center; }
 </style>
+<div id="fitbox">
 <main class="app">
   <header>
     <div class="title-row">
@@ -279,6 +283,7 @@
 
   <section class="quiz" id="quiz" aria-live="polite"></section>
 </main>
+</div>
 
 <script>
   var SENTENCES = [
@@ -391,6 +396,7 @@
     document.getElementById("btn-no").addEventListener("click", function () { answer(false); });
     document.getElementById("say").addEventListener("click", function () { say(q.t); });
     say(q.t);
+    fit();
   }
 
   function answer(choice) {
@@ -424,6 +430,7 @@
       if (idx < QUESTIONS.length) showQuestion(); else showResult();
     });
     next.focus({ preventScroll: true });
+    fit(true);
     var dots = quizEl.querySelector(".dots");
     if (dots) dots.innerHTML = dotsHtml();
   }
@@ -434,6 +441,39 @@
     if (n >= 4) return "Not bad! Read the story more carefully and play again.";
     return "Don’t worry! Read the story again and have another go.";
   }
+
+
+  // Make the page fill about 80% of the screen height on bigger screens (iPad, laptop).
+  // Phones keep the normal size. The tallest moment (with the feedback box) is measured.
+  var zoom = 1;
+  function fit(keep) {
+    var app = document.querySelector(".app"), box = document.getElementById("fitbox");
+    var fb = document.getElementById("fb"), dummy = false;
+    if (fb && !fb.innerHTML) {
+      fb.innerHTML = '<div class="feedback bad"><div class="ftxt"><strong>Not quite. Look at the highlighted sentence.</strong><p>Yes, he put bananas, a comic book and a toy car in his backpack.</p></div><button type="button" class="next">Show my score</button></div>';
+      dummy = true;
+    }
+    var cs = getComputedStyle(document.body);
+    var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    var availW = document.documentElement.clientWidth - padX;
+    var target = window.innerHeight * 0.8 - padY;
+    if (!keep) {
+      var z = 1;
+      for (var k = 0; k < 4; k++) {
+        app.style.width = Math.min(720, availW / z) + "px";
+        var h = app.offsetHeight;
+        z = Math.max(1, Math.min(1.8, z * target / (h * z)));
+      }
+      zoom = z;
+    }
+    app.style.width = Math.min(720, availW / zoom) + "px";
+    if (dummy) fb.innerHTML = "";
+    app.style.transform = zoom > 1 ? "scale(" + zoom + ")" : "";
+    box.style.height = zoom > 1 ? (app.offsetHeight * zoom) + "px" : "";
+  }
+  window.addEventListener("resize", function () { fit(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); });
 
   function showResult() {
     clearMarks();
@@ -449,6 +489,7 @@
       '</div>';
     var again = document.getElementById("again");
     again.style.alignSelf = "center";
+    fit(true);
     again.addEventListener("click", function () {
       idx = 0; score = 0; results = [];
       showQuestion();
