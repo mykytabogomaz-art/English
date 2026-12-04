@@ -456,7 +456,9 @@
     var cs = getComputedStyle(document.body);
     var padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     var padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-    var availW = document.documentElement.clientWidth - padX;
+    var vw = document.documentElement.clientWidth;
+    // On iPad and laptop the page is 20% narrower than the screen allows; phones use the full width
+    var availW = (vw - padX) * (vw >= 600 ? 0.8 : 1);
     var target = window.innerHeight * 0.8 - padY;
     if (!keep) {
       var z = 1;
