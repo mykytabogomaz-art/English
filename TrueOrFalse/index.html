@@ -179,6 +179,35 @@
     font-size: 20px; line-height: 1; background: var(--card); border: 2px solid var(--q-line); border-radius: 12px;
     padding: 6px 10px; cursor: pointer; vertical-align: middle; margin-left: 6px;
   }
+  /* Compact: less height */
+  body { padding-block: 12px 20px; line-height: 1.5; }
+  .app { gap: 12px; }
+  header { gap: 2px; }
+  .title-row svg { width: 32px; height: 32px; }
+  h1 { font-size: clamp(24px, 5vw, 32px); }
+  .sub { font-size: 14px; }
+  .story { padding: 12px 18px; border-radius: 18px; box-shadow: 0 4px 0 var(--card-line); }
+  .story-top { margin-bottom: 4px; }
+  .story p.text { font-size: 17px; }
+  .quiz { padding: 12px 18px 14px; border-radius: 18px; gap: 10px; box-shadow: 0 4px 0 var(--q-line); }
+  .statement { font-size: clamp(19px, 4vw, 23px); padding-block: 0; }
+  .say { font-size: 16px; padding: 3px 7px; }
+  .answers { gap: 12px; }
+  .btn { font-size: 19px; padding: 8px 12px 10px; border-radius: 14px; box-shadow: 0 4px 0 var(--yes-edge); }
+  .btn.no { box-shadow: 0 4px 0 var(--no-edge); }
+  .btn svg { width: 22px; height: 22px; }
+  .feedback { padding: 8px 12px; border-radius: 14px; gap: 4px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .feedback .ftxt { flex: 1 1 200px; }
+  .feedback strong { font-size: 17px; }
+  .feedback p { font-size: 15px; }
+  .next { font-size: 16px; padding: 6px 18px 8px; align-self: center; }
+  .result { gap: 8px; padding-block: 0; }
+  .stars svg { width: 30px; height: 30px; }
+  @media (max-width: 480px) {
+    .story, .quiz { padding-inline: 14px; }
+    .story p.text { font-size: 16px; }
+    .btn { font-size: 18px; }
+  }
 </style>
 <main class="app">
   <header>
@@ -244,7 +273,7 @@
   }
   function say(text) {
     if (!window.speechSynthesis) return;
-    speechSynthesis.cancel(); clearMarks();
+    speechSynthesis.cancel();
     speechSynthesis.speak(utter(text));
   }
   // Browsers may block sound until the first tap or key press: then read the current question
@@ -283,7 +312,7 @@
     if (!window.speechSynthesis) return;
     speechSynthesis.cancel(); clearMarks(); heard = true;
     SENTENCES.forEach(function (text, i) {
-      var u = utter(text, i === SENTENCES.length - 1 ? clearMarks : null);
+      var u = utter(text, i === SENTENCES.length - 1 ? restoreMark : null);
       u.onstart = function () {
         heard = true; clearMarks();
         var m = storyEl.querySelector('.s[data-i="' + i + '"]'); if (m) m.classList.add("hit");
@@ -292,10 +321,16 @@
     });
   });
 
+  function restoreMark() {
+    clearMarks();
+    if (idx < QUESTIONS.length) { var m = storyEl.querySelector('.s[data-i="' + QUESTIONS[idx].s + '"]'); if (m) m.classList.add("hit"); }
+  }
+
   function showQuestion() {
     clearMarks();
     var q = QUESTIONS[idx];
     current = q.t;
+    var qm = storyEl.querySelector('.s[data-i="' + q.s + '"]'); if (qm) qm.classList.add("hit");
     quizEl.innerHTML =
       '<div class="meta"><span class="pill">Question ' + (idx + 1) + '/' + QUESTIONS.length + '</span>' +
       '<div class="dots" aria-hidden="true">' + dotsHtml() + '</div></div>' +
@@ -332,8 +367,8 @@
     var fb = document.getElementById("fb");
     fb.innerHTML =
       '<div class="feedback pop ' + (right ? "ok" : "bad") + '">' +
-        '<strong>' + (right ? "Correct! Well done!" : "Not quite. Look at the highlighted sentence.") + '</strong>' +
-        '<p>' + q.why + '</p>' +
+        '<div class="ftxt"><strong>' + (right ? "Correct! Well done!" : "Not quite. Look at the highlighted sentence.") + '</strong>' +
+        '<p>' + q.why + '</p></div>' +
         '<button type="button" class="next" id="next">' + (last ? "Show my score" : "Next") + '</button>' +
       '</div>';
     var next = document.getElementById("next");
