@@ -149,6 +149,7 @@ function render(){
   $('room').classList.toggle('help',helpOn);
   $('ans').innerHTML=`<span>The</span><select id="sel" aria-label="Choose a word"><option value="">choose…</option>${ORD.slice(0,n).map(o=>`<option>${o}</option>`).join('')}</select><span>${q.noun} is ${q.word}.</span>`;
   prog();
+  speak($('question').textContent);
 }
 function prog(){const done=Math.min(cur,ROUND);$('count').textContent=cur>=ROUND?`Done: ${ROUND} of ${ROUND}`:`Question ${cur+1} of ${ROUND}`;$('fill').style.width=(100*(res.filter(r=>r!==undefined).length)/ROUND)+'%';if($('qn'))$('qn').textContent=cur>=ROUND?'Score':`Question ${cur+1}`}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
@@ -180,6 +181,9 @@ function bind(){
   $('say').onclick=()=>speak($('question').textContent);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const c=$('check'),n=$('next');if(c&&!c.hidden)check();else if(n&&!n.hidden)next()}});
+let unlocked=false;
+const unlock=()=>{if(unlocked)return;unlocked=true;try{if(!speechSynthesis.speaking&&cur<ROUND)speak($('question').textContent)}catch(e){}};
+document.addEventListener('pointerdown',unlock,{once:true,capture:true});document.addEventListener('keydown',unlock,{once:true,capture:true});
 newGame();
 }
 </script>
