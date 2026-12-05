@@ -216,7 +216,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var task = $('task'), input = $('answer'), msg = $('msg'), checkBtn = $('check'), nextBtn = $('next');
   var chips = document.querySelectorAll('.rule .chip');
-  var idx = 0, tries = 0, solved = false, firstTry = 0;
+  var idx = 0, tries = 0, solved = false, firstTry = 0, spoke = false;
 
   function isEs(it) { return ES_ENDS.indexOf(it.end) >= 0; }
   function plural(it) { return it.s + (isEs(it) ? 'es' : 's'); }
@@ -227,6 +227,7 @@
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-GB';
       u.rate = 0.85;
+      u.onstart = function () { spoke = true; };
       speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -261,6 +262,7 @@
     $('count').textContent = (idx + 1) + ' / ' + ITEMS.length;
     $('bar').style.width = (idx / ITEMS.length * 100) + '%';
     input.focus();
+    speak(it.s);
   }
 
   function check() {
@@ -324,6 +326,16 @@
   input.addEventListener('input', function () {
     if (!solved && task.classList.contains('wrong')) { task.classList.remove('wrong'); if (msg.classList.contains('bad')) setMsg(''); }
   });
+
+  // Browsers may block sound until the first tap or key press.
+  // If the first word was not heard, say it on the first tap or key.
+  function firstTouch() {
+    document.removeEventListener('pointerdown', firstTouch, true);
+    document.removeEventListener('keydown', firstTouch, true);
+    if (!spoke && !$('stage').hidden) speak(ITEMS[idx].s);
+  }
+  document.addEventListener('pointerdown', firstTouch, true);
+  document.addEventListener('keydown', firstTouch, true);
 
   show();
 })();
