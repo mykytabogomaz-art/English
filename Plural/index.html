@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One or many? Plural -s or -es</title>
+<title>One or many? Task 1 of 3</title>
 <style>
   :root {
     --bg: #f3f6fa;
@@ -137,11 +137,11 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>One or many?</h1>
+  <h1>One or many? <span style="color:var(--muted);font-size:20px;font-weight:600">Task 1 of 3</span></h1>
   <p class="lead">Look at the two pictures. Read the word for one. Write the word for many.</p>
 
   <div class="score">
-    <span class="pill" id="count">1 / 20</span>
+    <span class="pill" id="count">1 / 8</span>
     <div class="bar"><i id="bar"></i></div>
   </div>
 
@@ -193,6 +193,7 @@
     </div>
     <div class="actions">
       <button type="button" class="ghost" id="restart">Start again</button>
+      <a href="../Plural2/" style="text-decoration:none"><button type="button" class="next">Task 2 →</button></a>
     </div>
   </div>
 </div>
@@ -203,26 +204,14 @@
   // end = s, x, ch or sh → plural is word + "es"; any other end → word + "s".
   var ES_ENDS = ['s', 'x', 'ch', 'sh'];
   var ITEMS = [
-    { e: '🐱', s: 'cat',        end: 't',  n: 3 },
-    { e: '🚌', s: 'bus',        end: 's',  n: 2 },
-    { e: '📦', s: 'box',        end: 'x',  n: 3 },
-    { e: '📕', s: 'book',       end: 'k',  n: 3 },
-    { e: '⌚', s: 'watch',      end: 'ch', n: 4 },
-    { e: '🚗', s: 'car',        end: 'r',  n: 2 },
-    { e: '🖌️', s: 'brush',      end: 'sh', n: 3 },
-    { e: '🍎', s: 'apple',      end: 'e',  n: 4 },
-    { e: '👗', s: 'dress',      end: 's',  n: 3 },
-    { e: '🐶', s: 'dog',        end: 'g',  n: 3 },
-    { e: '🦊', s: 'fox',        end: 'x',  n: 3 },
-    { e: '🥪', s: 'sandwich',   end: 'ch', n: 4 },
-    { e: '⭐', s: 'star',       end: 'r',  n: 5 },
-    { e: '🪥', s: 'toothbrush', end: 'sh', n: 3 },
-    { e: '🎈', s: 'balloon',    end: 'n',  n: 4 },
-    { e: '🥃', s: 'glass',      end: 's',  n: 4 },
-    { e: '🔦', s: 'torch',      end: 'ch', n: 3 },
-    { e: '🖊️', s: 'pen',        end: 'n',  n: 3 },
-    { e: '🏖️', s: 'beach',      end: 'ch', n: 2 },
-    { e: '⛪', s: 'church',     end: 'ch', n: 2 }
+    { e: '🐱', s: 'cat', end: 't', n: 3 },
+    { e: '🚌', s: 'bus', end: 's', n: 2 },
+    { e: '📕', s: 'book', end: 'k', n: 3 },
+    { e: '📦', s: 'box', end: 'x', n: 3 },
+    { e: '🚗', s: 'car', end: 'r', n: 2 },
+    { e: '⌚', s: 'watch', end: 'ch', n: 4 },
+    { e: '🍎', s: 'apple', end: 'e', n: 4 },
+    { e: '🖌️', s: 'brush', end: 'sh', n: 3 }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
