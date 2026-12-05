@@ -81,7 +81,7 @@
   <header>
     <div>
       <h1>Make it negative</h1>
-      <div class="sub">Choose the right words. Then write the sentence with <b>not</b>. · Вибери правильні слова. Потім напиши речення із <b>not</b>.</div>
+      <div class="sub">Choose the right words. Then write the sentence with <b>not</b>.</div>
     </div>
     <div class="progress" id="progress">1 / 10</div>
   </header>
@@ -223,7 +223,7 @@ function doCheck(){
   const sel = document.getElementById("pick");
   if (!pickOk()){
     sel.className = "no"; fb.className = "feedback no";
-    fb.innerHTML = `First choose the right words under the left picture. · Спочатку вибери правильні слова під лівою картинкою.`;
+    fb.innerHTML = `First choose the right words under the left picture.`;
     sel.focus(); return;
   }
   if (!text){ inp.focus(); return; }
@@ -233,8 +233,8 @@ function doCheck(){
     solved = true; results[i] = (tries === 1);
     inp.className = "ok"; inp.readOnly = true; sel.disabled = true;
     let tip = "";
-    if (!/^[A-Z]/.test(text)) tip = "Tip: start with a capital letter. · Почни з великої літери.";
-    else if (!/[.!]$/.test(text)) tip = "Tip: put a full stop at the end. · Постав крапку в кінці.";
+    if (!/^[A-Z]/.test(text)) tip = "Tip: start with a capital letter.";
+    else if (!/[.!]$/.test(text)) tip = "Tip: put a full stop at the end.";
     fb.className = "feedback ok";
     fb.innerHTML = `🎉 <b>Well done!</b> ${t.neg}${tip?`<div class="small">${tip}</div>`:""}`;
     speak(t.neg);
@@ -245,10 +245,10 @@ function doCheck(){
     inp.className = "no";
     fb.className = "feedback no";
     const notMissing = missing.includes("not");
-    const msg = notMissing ? `Don't forget <b>not</b> (isn't / aren't). · Не забудь <b>not</b>.`
-                           : `Almost! Check the words. · Майже! Перевір слова.`;
-    const hint = tries >= 3 ? `<div class="small">Answer · Відповідь: <b>${t.neg}</b></div>`
-                            : `<div class="small">Try again · Спробуй ще раз</div>`;
+    const msg = notMissing ? `Don't forget <b>not</b> (isn't / aren't).`
+                           : `Almost! Check the words.`;
+    const hint = tries >= 3 ? `<div class="small">Answer: <b>${t.neg}</b></div>`
+                            : `<div class="small">Try again</div>`;
     fb.innerHTML = msg + hint;
   }
 }
@@ -263,7 +263,7 @@ function finish(){
     <div class="done">
       <div class="stars">${"⭐".repeat(first)}${"☆".repeat(TASKS.length-first)}</div>
       <h2>Great work!</h2>
-      <div>${first} / ${TASKS.length} right first time · з першої спроби</div>
+      <div>${first} / ${TASKS.length} right first time</div>
       <ul class="list">
         ${TASKS.map((t,k)=>`<li><img src="${t.img}" alt="" onerror="this.style.visibility='hidden'">
           <span>${results[k]?"✅":"✔️"} ${t.neg}<br><span class="pos">${t.pos}</span></span></li>`).join("")}
