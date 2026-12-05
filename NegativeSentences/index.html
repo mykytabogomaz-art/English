@@ -18,6 +18,10 @@
   .progress{font-weight:700;font-size:18px;white-space:nowrap}
   .bar{height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin-bottom:14px}
   .bar>div{height:100%;background:var(--accent);width:0;transition:width .3s}
+  .rule{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;background:#fff7d6;border:2px solid #fcd34d;border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:22px;font-weight:600}
+  .rule span{white-space:nowrap}
+  .rule b{color:#dc2626}
+  .rule small{font-weight:400;color:var(--muted);font-size:17px}
   .card{background:var(--card);border-radius:18px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:16px}
 
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
@@ -70,7 +74,7 @@
     .sentence{font-size:17px;min-height:66px}
     input[type=text]{font-size:17px;padding:10px;min-height:66px}
     .cross line{stroke-width:7}
-    .wrap{padding:10px 8px}.card{padding:10px}
+    .wrap{padding:10px 8px}.rule{font-size:18px;padding:8px}.rule small{font-size:14px}.card{padding:10px}
     .sentence{gap:4px;font-size:15px;min-height:0}.sentence select{padding:6px 2px;font-size:15px}.sentence .say{display:none}
     input[type=text]{font-size:16px;min-height:44px;padding:8px}
   }
@@ -86,6 +90,10 @@
     <div class="progress" id="progress">1 / 10</div>
   </header>
   <div class="bar"><div id="bar"></div></div>
+  <div class="rule">
+    <span>is → is<b>n't</b> <small>(is <b>not</b>)</small></span>
+    <span>are → are<b>n't</b> <small>(are <b>not</b>)</small></span>
+  </div>
   <div class="card" id="card"></div>
   <div class="credit">Photos: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></div>
 </div>
