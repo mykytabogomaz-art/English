@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One or many? Plural -s or -es</title>
+<style>
+  :root {
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --ink: #1d2733;
+    --muted: #5d6b7a;
+    --line: #d6dee8;
+    --accent: #2f6fd1;
+    --good: #1c8a3a;
+    --good-bg: #e3f5e8;
+    --bad: #c62f2f;
+    --bad-bg: #fdeaea;
+    --rule: #fff7e0;
+    --rule-line: #e0a800;
+    --rule-hi: #ffd54a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 16px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 28px; margin: 4px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 14px; font-size: 17px; }
+  .score { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .pill {
+    background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+    padding: 8px 16px; font-size: 18px; font-weight: 600; white-space: nowrap;
+  }
+  .bar { flex: 1; height: 10px; background: #dde6f1; border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--good); transition: width .3s; }
+
+  .rule {
+    background: var(--rule); border: 2px solid var(--rule-line); border-radius: 16px;
+    padding: 10px 16px; margin-bottom: 14px;
+    display: grid; gap: 8px; justify-content: center;
+    font-size: 22px; font-weight: 600;
+  }
+  .rule .row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 4px 10px; border-radius: 12px; transition: background .2s;
+  }
+  .rule .row.on { background: #ffe9a8; }
+  .rule .chips { display: inline-flex; gap: 6px; }
+  .rule .chip {
+    display: inline-block; min-width: 44px; text-align: center;
+    background: #fff; border: 2px solid var(--rule-line); border-radius: 10px; padding: 2px 10px;
+    transition: background .2s, transform .2s;
+  }
+  .rule .chip.on { background: var(--rule-hi); transform: scale(1.12); }
+  .rule .arrow { font-size: 26px; }
+  .rule .es { color: var(--accent); font-size: 26px; font-weight: 800; }
+  .rule .other { display: inline-block; background: #fff; border: 2px solid var(--rule-line); border-radius: 10px; padding: 2px 10px; transition: background .2s, transform .2s; }
+  .rule .other.on { background: var(--rule-hi); transform: scale(1.06); }
+
+  .task {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    transition: border-color .2s, background .2s;
+  }
+  .task.ok { border-color: var(--good); background: var(--good-bg); }
+  .task.wrong { border-color: var(--bad); }
+  .side {
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    gap: 12px; text-align: center;
+  }
+  .label { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  .pic {
+    width: 100%; min-height: 190px;
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px;
+    background: #f7f9fc; border-radius: 14px; padding: 10px;
+  }
+  .task.ok .pic { background: rgba(255,255,255,.6); }
+  .one { font-size: 110px; line-height: 1; }
+  .many { font-size: 54px; line-height: 1.15; }
+  .word { font-size: 30px; font-weight: 700; display: flex; align-items: center; gap: 8px; min-height: 54px; }
+  .word mark { background: transparent; color: inherit; border-radius: 6px; padding: 0 2px; transition: background .2s; }
+  .word mark.on { background: var(--rule-hi); }
+  .say {
+    border: 1px solid var(--line); background: #fff; border-radius: 10px;
+    width: 44px; height: 44px; font-size: 20px; cursor: pointer;
+  }
+  .answer { width: 100%; }
+  .answer input {
+    width: 100%; height: 54px; font-size: 26px; font-weight: 600;
+    border: 2px solid var(--line); border-radius: 12px; padding: 0 10px; text-align: center;
+    color: var(--ink); background: #fff;
+  }
+  .answer input:focus { outline: none; border-color: var(--accent); }
+  .task.ok .answer input { border-color: var(--good); color: var(--good); }
+  .task.wrong .answer input { border-color: var(--bad); background: var(--bad-bg); }
+  .msg { min-height: 26px; font-size: 18px; font-weight: 600; text-align: center; margin: 14px 0 0; }
+  .msg.good { color: var(--good); }
+  .msg.bad { color: var(--bad); }
+  .msg.hint { color: var(--muted); font-weight: 500; }
+
+  .actions { display: flex; gap: 10px; justify-content: center; margin: 16px 0 30px; flex-wrap: wrap; }
+  .actions button {
+    height: 54px; min-width: 150px; padding: 0 24px; border-radius: 12px; font-size: 20px; font-weight: 600; cursor: pointer;
+    border: 2px solid var(--accent); background: var(--accent); color: #fff;
+  }
+  .actions button.next { background: var(--good); border-color: var(--good); }
+  .actions button.ghost { background: #fff; color: var(--accent); }
+  [hidden] { display: none !important; }
+
+  .done {
+    text-align: center; background: var(--good-bg); border: 2px solid var(--good); border-radius: 18px; padding: 30px 18px;
+  }
+  .done h2 { font-size: 30px; color: var(--good); margin: 0 0 10px; }
+  .done p { font-size: 20px; margin: 0; }
+
+  @media (max-width: 480px) {
+    .rule { font-size: 18px; gap: 8px; }
+    .rule .chip { min-width: 36px; padding: 2px 6px; }
+    .task { gap: 10px; padding: 12px; }
+    .pic { min-height: 140px; }
+    .one { font-size: 76px; }
+    .many { font-size: 34px; }
+    .word { font-size: 22px; }
+    .answer input { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>One or many?</h1>
+  <p class="lead">Look at the two pictures. Read the word for one. Write the word for many.</p>
+
+  <div class="score">
+    <span class="pill" id="count">1 / 20</span>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <div id="stage">
+    <div class="rule" aria-label="Rule: if the last letter is s, x, ch or sh, add es. Any other letter, add s.">
+      <div class="row" id="rowEs">
+        <span>Last letter:</span>
+        <span class="chips">
+          <span class="chip" data-end="s">s</span>
+          <span class="chip" data-end="x">x</span>
+          <span class="chip" data-end="ch">ch</span>
+          <span class="chip" data-end="sh">sh</span>
+        </span>
+        <span class="arrow">→</span>
+        <span class="es">es</span>
+      </div>
+      <div class="row" id="rowS">
+        <span class="other" id="other">any other letter</span>
+        <span class="arrow">→</span>
+        <span class="es">s</span>
+      </div>
+    </div>
+
+    <div class="task" id="task">
+      <div class="side">
+        <span class="label">One</span>
+        <div class="pic"><span class="one" id="onePic" role="img"></span></div>
+        <div class="word"><span id="oneWord"></span> <button type="button" class="say" id="say" aria-label="Listen">🔊</button></div>
+      </div>
+      <div class="side">
+        <span class="label">Many</span>
+        <div class="pic"><span class="many" id="manyPic" role="img"></span></div>
+        <div class="answer">
+          <input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="many…">
+        </div>
+      </div>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" id="check">Check</button>
+      <button type="button" class="next" id="next" hidden>Next →</button>
+    </div>
+  </div>
+
+  <div id="finish" hidden>
+    <div class="done">
+      <h2>Well done! 🎉</h2>
+      <p id="result"></p>
+    </div>
+    <div class="actions">
+      <button type="button" class="ghost" id="restart">Start again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // emoji, word for one, ending, how many on the right.
+  // end = s, x, ch or sh → plural is word + "es"; any other end → word + "s".
+  var ES_ENDS = ['s', 'x', 'ch', 'sh'];
+  var ITEMS = [
+    { e: '🐱', s: 'cat',        end: 't',  n: 3 },
+    { e: '🚌', s: 'bus',        end: 's',  n: 2 },
+    { e: '📦', s: 'box',        end: 'x',  n: 3 },
+    { e: '📕', s: 'book',       end: 'k',  n: 3 },
+    { e: '⌚', s: 'watch',      end: 'ch', n: 4 },
+    { e: '🚗', s: 'car',        end: 'r',  n: 2 },
+    { e: '🖌️', s: 'brush',      end: 'sh', n: 3 },
+    { e: '🍎', s: 'apple',      end: 'e',  n: 4 },
+    { e: '👗', s: 'dress',      end: 's',  n: 3 },
+    { e: '🐶', s: 'dog',        end: 'g',  n: 3 },
+    { e: '🦊', s: 'fox',        end: 'x',  n: 3 },
+    { e: '🥪', s: 'sandwich',   end: 'ch', n: 4 },
+    { e: '⭐', s: 'star',       end: 'r',  n: 5 },
+    { e: '🪥', s: 'toothbrush', end: 'sh', n: 3 },
+    { e: '🎈', s: 'balloon',    end: 'n',  n: 4 },
+    { e: '🥃', s: 'glass',      end: 's',  n: 4 },
+    { e: '🔦', s: 'torch',      end: 'ch', n: 3 },
+    { e: '🖊️', s: 'pen',        end: 'n',  n: 3 },
+    { e: '🏖️', s: 'beach',      end: 'ch', n: 2 },
+    { e: '⛪', s: 'church',     end: 'ch', n: 2 }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var task = $('task'), input = $('answer'), msg = $('msg'), checkBtn = $('check'), nextBtn = $('next');
+  var chips = document.querySelectorAll('.rule .chip');
+  var idx = 0, tries = 0, solved = false, firstTry = 0;
+
+  function isEs(it) { return ES_ENDS.indexOf(it.end) >= 0; }
+  function plural(it) { return it.s + (isEs(it) ? 'es' : 's'); }
+  function speak(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-GB';
+      u.rate = 0.85;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function normalise(v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function setMsg(text, cls) { msg.textContent = text; msg.className = 'msg' + (cls ? ' ' + cls : ''); }
+  function highlight(on) {
+    var it = ITEMS[idx];
+    var es = isEs(it);
+    chips.forEach(function (c) { c.classList.toggle('on', on && es && c.dataset.end === it.end); });
+    $('other').classList.toggle('on', on && !es);
+    $('rowEs').classList.toggle('on', on && es);
+    $('rowS').classList.toggle('on', on && !es);
+  }
+
+  function show() {
+    var it = ITEMS[idx];
+    tries = 0; solved = false;
+    task.className = 'task';
+    $('onePic').textContent = it.e;
+    $('onePic').setAttribute('aria-label', 'one ' + it.s);
+    $('manyPic').textContent = new Array(it.n + 1).join(it.e);
+    $('manyPic').setAttribute('aria-label', 'many ' + it.s);
+    var stem = it.s.slice(0, it.s.length - it.end.length);
+    $('oneWord').innerHTML = stem + '<mark class="on">' + it.end + '</mark>';
+    input.value = '';
+    input.readOnly = false;
+    input.setAttribute('aria-label', 'Plural of ' + it.s);
+    setMsg('');
+    highlight(false);
+    checkBtn.hidden = false;
+    nextBtn.hidden = true;
+    $('count').textContent = (idx + 1) + ' / ' + ITEMS.length;
+    $('bar').style.width = (idx / ITEMS.length * 100) + '%';
+    input.focus();
+  }
+
+  function check() {
+    if (solved) { next(); return; }
+    var it = ITEMS[idx], p = plural(it);
+    var val = normalise(input.value);
+    if (!val) { setMsg('Write the word.', 'bad'); task.classList.add('wrong'); input.focus(); return; }
+
+    if (val === p) {
+      solved = true;
+      if (tries === 0) firstTry++;
+      task.classList.remove('wrong');
+      task.classList.add('ok');
+      input.value = p;
+      input.readOnly = true;
+      highlight(true);
+      setMsg('Correct! ' + it.s + ' ends in ' + it.end + ' → ' + (isEs(it) ? 'es' : 's') + ': ' + p + '.', 'good');
+      $('bar').style.width = ((idx + 1) / ITEMS.length * 100) + '%';
+      checkBtn.hidden = true;
+      nextBtn.hidden = false;
+      nextBtn.textContent = idx === ITEMS.length - 1 ? 'Finish' : 'Next →';
+      nextBtn.focus();
+      speak(p);
+      return;
+    }
+
+    tries++;
+    task.classList.add('wrong');
+    if (val === it.s) setMsg('This is the word for one. Write the word for many.', 'bad');
+    else if (isEs(it) && val === it.s + 's') { setMsg('Not -s. Look at the last letter: ' + it.end + ' → es.', 'hint'); highlight(true); }
+    else if (!isEs(it) && val === it.s + 'es') { setMsg('Not -es. The last letter is ' + it.end + ' → s.', 'hint'); highlight(true); }
+    else if (tries >= 3) { setMsg('The answer is: ' + p + '. Type it in.', 'hint'); highlight(true); }
+    else if (tries >= 2) { setMsg('Look at the rule. ' + it.s + ' ends in ' + it.end + '.', 'hint'); highlight(true); }
+    else setMsg('Not quite. Try again.', 'bad');
+    input.focus();
+  }
+
+  function next() {
+    if (idx < ITEMS.length - 1) { idx++; show(); return; }
+    $('stage').hidden = true;
+    $('finish').hidden = false;
+    $('count').textContent = ITEMS.length + ' / ' + ITEMS.length;
+    $('bar').style.width = '100%';
+    $('result').textContent = 'You wrote all ' + ITEMS.length + ' words. ' + firstTry + ' were right the first time.';
+  }
+
+  function restart() {
+    idx = 0; firstTry = 0;
+    $('finish').hidden = true;
+    $('stage').hidden = false;
+    show();
+  }
+
+  checkBtn.addEventListener('click', check);
+  nextBtn.addEventListener('click', next);
+  $('restart').addEventListener('click', restart);
+  $('say').addEventListener('click', function () { speak(ITEMS[idx].s); });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); check(); }
+  });
+  input.addEventListener('input', function () {
+    if (!solved && task.classList.contains('wrong')) { task.classList.remove('wrong'); if (msg.classList.contains('bad')) setMsg(''); }
+  });
+
+  show();
+})();
+</script>
+</body>
+</html>
