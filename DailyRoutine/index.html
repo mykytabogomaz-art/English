@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Routine - Quiz</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: #e2e8f0; color: #1e293b;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex; align-items: center; justify-content: center; padding: 12px;
+    }
+    /* Main app block */
+    .app {
+      width: 100%; max-width: 1024px; height: 92vh; max-height: 850px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
+      display: flex; flex-direction: row;
+    }
+    /* Left side: quiz */
+    .quiz-side { flex: 1; padding: 32px; display: flex; flex-direction: column; overflow-y: auto; }
+    #quiz, #result { display: flex; flex-direction: column; height: 100%; }
+    .progress { font-size: 14px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+    .question { font-size: 24px; font-weight: 600; color: #1e293b; line-height: 1.25; min-height: 3rem; margin: 0 0 24px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+    .opt {
+      width: 100%; padding: 16px; text-align: center; font: inherit; font-weight: 500; font-size: 16px;
+      color: #334155; background: #fff; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s, opacity .15s;
+    }
+    .grid3 .opt { padding: 12px 8px; }
+    .opt:hover:not(:disabled) { background: #f8fafc; }
+    .opt:disabled { cursor: default; }
+    .opt.right { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+    .opt.wrong { border-color: #fb7185; background: #fff1f2; color: #be123c; animation: shake .4s ease-in-out; }
+    .opt.faded { opacity: .5; }
+    .sub { border-top: 1px solid #e2e8f0; padding-top: 24px; margin-top: 8px; }
+    .sub h3 { font-size: 18px; font-weight: 500; color: #334155; margin: 0 0 16px; }
+    .bottom { margin-top: auto; }
+    .next {
+      width: 100%; padding: 12px; border: 0; border-radius: 8px; cursor: pointer;
+      background: #334155; color: #fff; font: inherit; font-weight: 500; font-size: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: background .15s;
+    }
+    .next:hover { background: #1e293b; }
+    #result { align-items: center; justify-content: center; text-align: center; }
+    #result h2 { font-size: 30px; font-weight: 600; margin: 0 0 12px; }
+    #result p { color: #64748b; font-size: 18px; margin: 0 0 32px; }
+    .restart { padding: 12px 32px; font: inherit; font-weight: 500; color: #334155; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; cursor: pointer; }
+    .restart:hover { background: #e2e8f0; }
+    [hidden] { display: none !important; }
+    .fade-in { animation: fadeIn .3s ease-in forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+    /* Right side: 24-hour reference table */
+    .table-side { width: 320px; flex-shrink: 0; background: #f8fafc; padding: 16px; border-left: 1px solid #e2e8f0; display: flex; flex-direction: column; justify-content: center; }
+    table { width: 100%; height: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    td { padding: 2px 8px; font-size: 13px; line-height: 1.2; border: 1px solid #cbd5e1; color: #334155; }
+    td.time { white-space: nowrap; }
+    td.period { width: 96px; text-align: center; vertical-align: middle; font-weight: 600; font-size: 14px; letter-spacing: .05em; text-transform: uppercase; }
+    .night { background: #f1f5f9; color: #475569; }
+    .morning { background: #f0fdf4; color: #166534; }
+    .afternoon { background: #fdf8f6; color: #9a3412; }
+    .evening { background: #f5f3ff; color: #4c1d95; }
+
+    /* Phones: table goes under the quiz and the page scrolls */
+    @media (max-width: 760px) {
+      html, body { height: auto; }
+      body { display: block; padding: 8px; }
+      .app { flex-direction: column; height: auto; max-height: none; }
+      .quiz-side { padding: 20px 16px; overflow: visible; }
+      #quiz { height: auto; }
+      .question { font-size: 21px; }
+      .grid2 { gap: 10px; }
+      .opt { padding: 14px 8px; }
+      .bottom { margin-top: 8px; }
+      .table-side { width: 100%; border-left: 0; border-top: 1px solid #e2e8f0; padding: 12px; }
+      td { padding: 5px 8px; }
+      td.period { width: 96px; font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+
+  <!-- Main app block -->
+  <div class="app">
+
+    <!-- Left side: quiz -->
+    <div class="quiz-side">
+      <div id="quiz">
+        <div class="progress" id="progress">Question 1 / 14</div>
+        <h2 class="question" id="question"></h2>
+
+        <!-- Main options (parts of the day) -->
+        <div class="grid2" id="parts"></div>
+
+        <!-- Follow-up question (time), hidden at first -->
+        <div class="sub" id="sub" hidden>
+          <h3 id="subText"></h3>
+          <div class="grid3" id="times"></div>
+        </div>
+
+        <div class="bottom">
+          <button type="button" class="next" id="next" hidden>Next question</button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="result" hidden>
+        <h2>Quiz complete</h2>
+        <p>You answered all the questions about your daily routine.</p>
+        <button type="button" class="restart" id="restart">Start again</button>
+      </div>
+    </div>
+
+    <!-- Right side: 24-hour reference table -->
+    <div class="table-side">
+      <table>
+        <tbody>
+          <!-- NIGHT (4 rows) -->
+          <tr><td class="time">00:00 midnight</td><td rowspan="4" class="period night">Night</td></tr>
+          <tr><td class="time">01:00 one at night</td></tr>
+          <tr><td class="time">02:00 two at night</td></tr>
+          <tr><td class="time">03:00 three at night</td></tr>
+          <!-- MORNING (8 rows) -->
+          <tr><td class="time">04:00 four in the morning</td><td rowspan="8" class="period morning">Morning</td></tr>
+          <tr><td class="time">05:00 five in the morning</td></tr>
+          <tr><td class="time">06:00 six in the morning</td></tr>
+          <tr><td class="time">07:00 seven in the morning</td></tr>
+          <tr><td class="time">08:00 eight in the morning</td></tr>
+          <tr><td class="time">09:00 nine in the morning</td></tr>
+          <tr><td class="time">10:00 ten in the morning</td></tr>
+          <tr><td class="time">11:00 eleven in the morning</td></tr>
+          <!-- AFTERNOON (5 rows) -->
+          <tr><td class="time">12:00 twelve noon</td><td rowspan="5" class="period afternoon">Afternoon</td></tr>
+          <tr><td class="time">13:00 one in the afternoon</td></tr>
+          <tr><td class="time">14:00 two in the afternoon</td></tr>
+          <tr><td class="time">15:00 three in the afternoon</td></tr>
+          <tr><td class="time">16:00 four in the afternoon</td></tr>
+          <!-- EVENING (7 rows) -->
+          <tr><td class="time">17:00 five in the evening</td><td rowspan="7" class="period evening">Evening</td></tr>
+          <tr><td class="time">18:00 six in the evening</td></tr>
+          <tr><td class="time">19:00 seven in the evening</td></tr>
+          <tr><td class="time">20:00 eight in the evening</td></tr>
+          <tr><td class="time">21:00 nine in the evening</td></tr>
+          <tr><td class="time">22:00 ten in the evening</td></tr>
+          <tr><td class="time">23:00 eleven in the evening</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const MORNING = 'In the morning', AFTERNOON = 'In the afternoon', EVENING = 'In the evening', NIGHT = 'At night';
+    const FOLLOW = {};
+    FOLLOW[MORNING] = 'Choose a morning time:';
+    FOLLOW[AFTERNOON] = 'Choose an afternoon time:';
+    FOLLOW[EVENING] = 'Choose an evening time:';
+    FOLLOW[NIGHT] = 'Choose a time at night:';
+
+    const quizData = [
+      { q: 'When do you have breakfast?', part: MORNING, times: ['07:30', '14:00', '20:00'], correctTime: '07:30' },
+      { q: 'When do you go to school?', part: MORNING, times: ['08:15', '15:00', '21:00'], correctTime: '08:15' },
+      { q: 'When do you have dinner?', part: EVENING, times: ['10:00', '13:30', '19:00'], correctTime: '19:00' },
+      { q: 'When do you go to bed?', part: EVENING, times: ['10:00', '15:00', '21:30'], correctTime: '21:30' },
+      { q: 'When do you have lunch?', part: AFTERNOON, times: ['08:00', '13:00', '19:00'], correctTime: '13:00' },
+      { q: 'When is circle time at school?', part: MORNING, times: ['09:00', '14:00', '22:00'], correctTime: '09:00' },
+      { q: 'When is candle time at school?', part: AFTERNOON, times: ['08:30', '15:15', '18:00'], correctTime: '15:15' },
+      { q: 'When is register at school?', part: MORNING, times: ['08:45', '13:00', '20:00'], correctTime: '08:45' },
+      { q: 'When is lunch at school?', part: AFTERNOON, times: ['09:00', '12:30', '17:30'], correctTime: '12:30' },
+      { q: 'When do you go home from school?', part: AFTERNOON, times: ['07:45', '15:30', '21:00'], correctTime: '15:30' },
+      { q: 'When do you sleep?', part: NIGHT, times: ['14:00', '19:00', '02:00'], correctTime: '02:00' },
+      { q: 'When do you go to McDonald’s and Morrisons?', part: EVENING, times: ['06:00', '16:00', '19:30'], correctTime: '19:30' },
+      { q: 'When do you have a shower?', part: EVENING, times: ['11:00', '14:30', '20:30'], correctTime: '20:30' },
+      { q: 'When do you wake up?', part: MORNING, times: ['07:00', '13:00', '18:00'], correctTime: '07:00' }
+    ];
+    const partsOfDay = [MORNING, AFTERNOON, EVENING, NIGHT];
+
+    let current = 0;
+    const $ = id => document.getElementById(id);
+
+    function makeBtn(text, onClick) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt'; b.textContent = text;
+      b.addEventListener('click', () => onClick(b));
+      return b;
+    }
+    // Wrong answer: a short red flash and shake
+    function flashWrong(btn) {
+      btn.classList.add('wrong');
+      setTimeout(() => btn.classList.remove('wrong'), 600);
+    }
+    // Right answer: lock the group, highlight the choice
+    function lockRight(container, btn) {
+      container.querySelectorAll('button').forEach(b => { b.disabled = true; if (b !== btn) b.classList.add('faded'); });
+      btn.classList.add('right');
+    }
+
+    function loadQuestion() {
+      const item = quizData[current];
+      $('progress').textContent = `Question ${current + 1} / ${quizData.length}`;
+      $('question').textContent = item.q;
+      $('sub').hidden = true;
+      $('next').hidden = true;
+      $('parts').replaceChildren();
+      $('times').replaceChildren();
+      partsOfDay.forEach(part => {
+        $('parts').appendChild(makeBtn(part, btn => {
+          if (btn.disabled) return;
+          if (part === item.part) { lockRight($('parts'), btn); showSub(item); }
+          else flashWrong(btn);
+        }));
+      });
+    }
+
+    function showSub(item) {
+      $('subText').textContent = FOLLOW[item.part];
+      $('times').replaceChildren();
+      item.times.forEach(t => {
+        $('times').appendChild(makeBtn(t, btn => {
+          if (btn.disabled) return;
+          if (t === item.correctTime) {
+            lockRight($('times'), btn);
+            $('next').hidden = false;
+            $('next').classList.add('fade-in');
+          } else flashWrong(btn);
+        }));
+      });
+      $('sub').hidden = false;
+      $('sub').classList.remove('fade-in'); void $('sub').offsetWidth; $('sub').classList.add('fade-in');
+    }
+
+    $('next').addEventListener('click', () => {
+      current++;
+      if (current < quizData.length) loadQuestion();
+      else { $('quiz').hidden = true; $('result').hidden = false; $('result').classList.add('fade-in'); }
+    });
+    $('restart').addEventListener('click', () => {
+      current = 0;
+      $('result').hidden = true; $('quiz').hidden = false;
+      loadQuestion();
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
