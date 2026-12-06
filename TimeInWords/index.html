@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time Trainer - 24-Hour Time in Words</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; padding: 8px;
+      background: #e2e8f0; color: #1e293b;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* Main app block */
+    .app {
+      background: #fff; width: 100%; max-width: 1280px; height: 100%; max-height: 96vh;
+      border: 1px solid #cbd5e1; border-radius: 24px; overflow: hidden;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1);
+      display: flex; flex-direction: column;
+    }
+    /* Left side: quiz */
+    .quiz-side { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; overflow-y: auto; }
+    .quiz { width: 100%; max-width: 672px; margin: 0 auto; text-align: center; }
+    .counter { font-size: 14px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 32px; }
+    .quiz h2 { font-size: 24px; font-weight: 600; color: #334155; margin: 0 0 40px; }
+    .question-box {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.05); margin-bottom: 48px;
+    }
+    .time { font-size: 30px; font-weight: 700; color: #1e293b; letter-spacing: .05em; white-space: nowrap; }
+    select {
+      width: 100%; max-width: 400px; padding: 12px 16px; font: inherit; font-size: 18px; font-weight: 500;
+      color: #334155; background: #fff; border: 2px solid #cbd5e1; border-radius: 12px; cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,.05); transition: background .15s, border-color .15s, color .15s;
+    }
+    select:focus { outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,.5); }
+    select.right { border-color: #34d399; background: #ecfdf5; color: #065f46; }
+    select.wrong { border-color: #fb7185; background: #fff1f2; color: #9f1239; }
+    .btn {
+      width: 100%; padding: 16px; border: 0; border-radius: 12px; cursor: pointer;
+      font: inherit; font-size: 18px; font-weight: 700; color: #fff;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,.1); transition: background .15s;
+    }
+    .btn-check { background: #2563eb; }
+    .btn-check:hover { background: #1d4ed8; }
+    .btn-next { background: #1e293b; }
+    .btn-next:hover { background: #334155; }
+    [hidden] { display: none !important; }
+    .done { padding: 64px 0; }
+    .done h2 { font-size: 36px; font-weight: 700; color: #334155; margin: 0 0 16px; }
+    .done p { font-size: 20px; color: #64748b; margin: 0; }
+
+    /* Right side: 24-hour reference table */
+    .table-side { width: 100%; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; overflow: hidden; }
+    .table-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; padding: 16px; font-size: 13px; }
+    .table-frame { border: 2px solid #94a3b8; border-radius: 12px; overflow: hidden; margin: auto 0; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    table { width: 100%; border-collapse: collapse; }
+    tr { border-bottom: 1px solid #f1f5f9; }
+    tr.group-start { border-top: 2px solid #94a3b8; }
+    td { padding: 5.6px 8px; }
+    td.hour { width: 66%; padding-left: 12px; color: #334155; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    td.part { text-align: center; border-left: 2px solid #e2e8f0; font-weight: 700; }
+    .part-emoji { display: block; font-size: 24px; margin-bottom: 4px; }
+    .part.night { background: #f3f4f6; color: #374151; }
+    .part.morning { background: #dcfce7; color: #166534; }
+    .part.afternoon { background: #ffedd5; color: #9a3412; }
+    .part.evening { background: #f3e8ff; color: #6b21a8; }
+
+    @media (min-width: 640px) {
+      .question-box { flex-direction: row; }
+    }
+    @media (min-width: 768px) {
+      body { padding: 24px; }
+      .app { flex-direction: row; }
+      .quiz-side { padding: 40px; }
+      .time { font-size: 36px; }
+      .table-side { width: 390px; height: 100%; border-top: 0; border-left: 1px solid #e2e8f0; }
+      .table-scroll { font-size: 12px; }
+    }
+    /* Phones: let the page scroll instead of squeezing the table */
+    @media (max-width: 767px) {
+      html, body { height: auto; }
+      .app { height: auto; max-height: none; }
+      .quiz-side { padding: 20px 16px; }
+      .question-box { padding: 20px 14px; margin-bottom: 28px; }
+      select { font-size: 16px; padding: 12px 10px; }
+      .table-scroll { padding: 12px; }
+      td.hour { width: auto; white-space: nowrap; font-size: 12.5px; padding-left: 10px; }
+      td.part { width: 84px; padding: 4px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main app block -->
+  <div class="app">
+
+    <!-- Left side: quiz -->
+    <div class="quiz-side">
+      <div id="quiz-container" class="quiz">
+        <div id="question-counter" class="counter">Question 1 / 10</div>
+        <h2>Choose the correct time:</h2>
+        <!-- Question and drop-down (on one line) -->
+        <div class="question-box">
+          <span id="time-display" class="time">19:20 is</span>
+          <select id="answer-select"></select>
+        </div>
+        <button id="check-btn" class="btn btn-check" onclick="checkAnswer()">Check</button>
+        <button id="next-btn" class="btn btn-next" onclick="nextQuestion()" hidden>Next question</button>
+      </div>
+    </div>
+
+    <!-- Right side: 24-hour reference table -->
+    <div class="table-side">
+      <div class="table-scroll">
+        <div class="table-frame">
+          <table>
+            <tbody>
+          <!-- NIGHT (4 hours) -->
+          <tr>
+            <td class="hour">00:00 midnight</td>
+            <td class="part night" rowspan="4"><span class="part-emoji">🌙</span><span class="part-name">night</span></td>
+          </tr>
+          <tr>
+            <td class="hour">01:00 one at night</td>
+          </tr>
+          <tr>
+            <td class="hour">02:00 two at night</td>
+          </tr>
+          <tr>
+            <td class="hour">03:00 three at night</td>
+          </tr>
+          <!-- MORNING (8 hours) -->
+          <tr class="group-start">
+            <td class="hour">04:00 four in the morning</td>
+            <td class="part morning" rowspan="8"><span class="part-emoji">🌅</span><span class="part-name">morning</span></td>
+          </tr>
+          <tr>
+            <td class="hour">05:00 five in the morning</td>
+          </tr>
+          <tr>
+            <td class="hour">06:00 six in the morning</td>
+          </tr>
+          <tr>
+            <td class="hour">07:00 seven in the morning</td>
+          </tr>
+          <tr>
+            <td class="hour">08:00 eight in the morning</td>
+          </tr>
+          <tr>
+            <td class="hour">09:00 nine in the morning</td>
+          </tr>
+          <tr>
+            <td class="hour">10:00 ten in the morning</td>
+          </tr>
+          <tr>
+            <td class="hour">11:00 eleven in the morning</td>
+          </tr>
+          <!-- AFTERNOON (5 hours) -->
+          <tr class="group-start">
+            <td class="hour">12:00 twelve noon</td>
+            <td class="part afternoon" rowspan="5"><span class="part-emoji">☀️</span><span class="part-name">afternoon</span></td>
+          </tr>
+          <tr>
+            <td class="hour">13:00 one in the afternoon</td>
+          </tr>
+          <tr>
+            <td class="hour">14:00 two in the afternoon</td>
+          </tr>
+          <tr>
+            <td class="hour">15:00 three in the afternoon</td>
+          </tr>
+          <tr>
+            <td class="hour">16:00 four in the afternoon</td>
+          </tr>
+          <!-- EVENING (7 hours) -->
+          <tr class="group-start">
+            <td class="hour">17:00 five in the evening</td>
+            <td class="part evening" rowspan="7"><span class="part-emoji">🌇</span><span class="part-name">evening</span></td>
+          </tr>
+          <tr>
+            <td class="hour">18:00 six in the evening</td>
+          </tr>
+          <tr>
+            <td class="hour">19:00 seven in the evening</td>
+          </tr>
+          <tr>
+            <td class="hour">20:00 eight in the evening</td>
+          </tr>
+          <tr>
+            <td class="hour">21:00 nine in the evening</td>
+          </tr>
+          <tr>
+            <td class="hour">22:00 ten in the evening</td>
+          </tr>
+          <tr>
+            <td class="hour">23:00 eleven in the evening</td>
+          </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Data for 10 questions. Each question has EXACTLY ONE correct answer.
+    const questions = [
+        {
+            time: "19:20",
+            options: ["", "nine twenty in the evening", "seven twenty in the afternoon", "six twenty in the evening", "seven twenty in the morning", "seven twenty in the evening"],
+            correct: "seven twenty in the evening"
+        },
+        {
+            time: "08:15",
+            options: ["", "seven fifteen in the morning", "eight fifteen in the evening", "nine fifteen in the morning", "eight fifteen in the morning", "eight fifteen in the afternoon"],
+            correct: "eight fifteen in the morning"
+        },
+        {
+            time: "14:45",
+            options: ["", "four forty-five in the afternoon", "two forty-five in the afternoon", "two forty-five at night", "three forty-five in the afternoon", "one forty-five in the afternoon"],
+            correct: "two forty-five in the afternoon"
+        },
+        {
+            time: "21:10",
+            options: ["", "seven ten in the evening", "nine ten in the morning", "ten ten in the evening", "eight ten in the evening", "nine ten in the evening"],
+            correct: "nine ten in the evening"
+        },
+        {
+            time: "03:30",
+            options: ["", "three thirty at night", "three thirty in the afternoon", "four thirty at night", "two thirty at night", "three thirty in the evening"],
+            correct: "three thirty at night"
+        },
+        {
+            time: "11:50",
+            options: ["", "eleven fifty in the evening", "ten fifty in the morning", "twelve fifty in the morning", "eleven fifty in the morning", "eleven fifty in the afternoon"],
+            correct: "eleven fifty in the morning"
+        },
+        {
+            time: "16:05",
+            options: ["", "five minutes past six in the afternoon", "five minutes past four in the morning", "five minutes past five in the afternoon", "five minutes past three in the afternoon", "five minutes past four in the afternoon"],
+            correct: "five minutes past four in the afternoon"
+        },
+        {
+            time: "23:25",
+            options: ["", "twelve twenty-five at night", "eleven twenty-five in the morning", "eleven twenty-five in the evening", "ten twenty-five in the evening", "nine twenty-five in the evening"],
+            correct: "eleven twenty-five in the evening"
+        },
+        {
+            time: "01:15",
+            options: ["", "one fifteen at night", "one fifteen in the afternoon", "two fifteen at night", "twelve fifteen at night", "one fifteen in the evening"],
+            correct: "one fifteen at night"
+        },
+        {
+            time: "18:40",
+            options: ["", "eight forty in the evening", "six forty in the evening", "six forty in the morning", "seven forty in the evening", "five forty in the evening"],
+            correct: "six forty in the evening"
+        }
+    ];
+
+    let currentIndex = 0;
+
+    function loadQuestion() {
+      if (currentIndex >= questions.length) {
+        document.getElementById('quiz-container').innerHTML =
+          '<div class="done"><h2>Great work! 🥳</h2><p>You have finished all the questions.</p></div>';
+        return;
+      }
+      const q = questions[currentIndex];
+      document.getElementById('question-counter').innerText = 'Question ' + (currentIndex + 1) + ' / ' + questions.length;
+      document.getElementById('time-display').innerText = q.time + ' is';
+
+      const selectEl = document.getElementById('answer-select');
+      selectEl.innerHTML = '';
+      selectEl.className = '';
+      q.options.forEach((optStr, index) => {
+        const option = document.createElement('option');
+        option.value = optStr;
+        option.innerText = optStr;
+        // The first option is empty and hidden once opened
+        if (index === 0) { option.disabled = true; option.selected = true; option.hidden = true; }
+        selectEl.appendChild(option);
+      });
+
+      document.getElementById('check-btn').hidden = false;
+      document.getElementById('next-btn').hidden = true;
+    }
+
+    function checkAnswer() {
+      const q = questions[currentIndex];
+      const selectEl = document.getElementById('answer-select');
+      const val = selectEl.value;
+      if (!val) return; // nothing chosen yet
+      if (val === q.correct) {
+        selectEl.className = 'right';
+        document.getElementById('check-btn').hidden = true;
+        document.getElementById('next-btn').hidden = false;
+      } else {
+        selectEl.className = 'wrong';
+      }
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
