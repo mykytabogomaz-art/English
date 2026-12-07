@@ -64,13 +64,13 @@ button{font:inherit;cursor:pointer}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .num{position:absolute;left:12px;top:12px;width:40px;height:40px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center;font:600 19px Fredoka,sans-serif}
 .done .num{background:var(--adj)}
-.body{padding:16px 20px 20px;flex:1;background:repeating-linear-gradient(transparent 0 37px,var(--rule) 37px 38px);background-position:0 12px}
+.body{padding:16px 20px 20px;flex:1}
 .task{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:20px;color:var(--c);margin:0 0 6px}
 .task small{font:700 15px Nunito,sans-serif;color:var(--soft)}
 .sent{font-size:clamp(21px,2.4vw,25px);font-weight:700;line-height:1.6;margin:0}
-.w{font:inherit;color:inherit;background:none;border:0;padding:0 3px;margin:0 -1px;border-radius:6px;min-height:40px}
+.w{display:inline-block;vertical-align:baseline;font:inherit;line-height:1.25;color:inherit;background:none;border:0;padding:3px 5px;margin:2px -3px;border-radius:8px;white-space:nowrap;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .w:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.w.on{background:linear-gradient(transparent 38%,color-mix(in srgb,var(--c) 34%,transparent) 38% 92%,transparent 92%);box-shadow:inset 0 -3px 0 var(--c)}
+.w.on,.w.on:hover{background:color-mix(in srgb,var(--c) 22%,transparent);box-shadow:inset 0 0 0 2px var(--c)}
 .w.no{color:var(--bad);text-decoration:line-through wavy;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .fb{min-height:24px;margin:6px 0 0;font-size:15px;font-weight:700;color:var(--soft)}
@@ -145,15 +145,14 @@ footer a{color:inherit}
   /* parse: the verb pair "is reading" is one item (one group) */
   const data = CARDS.map((c, ci) => {
     let g = 0;
-    const toks = c.s.split(' ').map(raw => {
+    const toks = [];
+    c.s.split(' ').forEach(raw => {
       const [w, t, base] = raw.split('|');
       const type = TYPE[t] || null;
-      return { w, type, base: base || w.toLowerCase() };
-    });
-    toks.forEach((t, i) => {
-      if (!t.type) return;
-      const prev = toks[i - 1];
-      t.g = (t.type === 'verb' && prev && prev.type === 'verb') ? prev.g : ++g;
+      const prev = toks[toks.length - 1];
+      /* "is" + "reading" is one verb: one word box */
+      if (type === 'verb' && prev && prev.type === 'verb') { prev.w += ' ' + w; return; }
+      toks.push({ w, type, base: base || w.toLowerCase(), g: type ? ++g : 0 });
     });
     const need = new Set(toks.filter(t => t.type === c.ask).map(t => t.g)).size;
     return { ...c, i: ci, toks, need };
