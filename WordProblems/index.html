@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Problems - Enter the Expression</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #3ba4d8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        #game-container {
+            background-color: #ffffff;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            margin-top: 0;
+            color: #222;
+            font-size: 28px;
+        }
+        #progress {
+            font-size: 16px;
+            color: #777;
+            margin-bottom: 15px;
+        }
+        .image-container img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-size: 22px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        .input-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        input[type="text"] {
+            padding: 12px;
+            font-size: 20px;
+            width: 200px;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #3ba4d8;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 18px;
+            background-color: #3ba4d8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #2b82ac;
+        }
+        #feedback {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 25px;
+        }
+        .verb {
+            color: #1f6f99;
+            font-weight: 700;
+        }
+        #verb-translation {
+            margin-top: 15px;
+            font-size: 20px;
+            color: #555;
+        }
+        #verb-translation .verb-en {
+            color: #1f6f99;
+            font-weight: 700;
+        }
+        #verb-translation .verb-uk {
+            color: #e67e22;
+            font-weight: 700;
+        }
+        .correct { color: #28a745; }
+        .incorrect { color: #dc3545; }
+
+        #final-screen { display: none; }
+        .question-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .question-row .question-text { margin-bottom: 0; }
+        #speak-btn {
+            flex: none;
+            padding: 8px 12px;
+            font-size: 22px;
+            line-height: 1;
+        }
+        .score-text {
+            font-size: 26px;
+            margin: 20px 0;
+            color: #3ba4d8;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="quiz-screen">
+        <h1>Word Problems</h1>
+        <div id="progress">Problem 1 of 10</div>
+
+        <div class="image-container">
+            <img id="task-image" src="" alt="Illustration for the problem">
+        </div>
+
+        <div class="question-row">
+            <div id="question-text" class="question-text">Loading...</div>
+            <button id="speak-btn" onclick="speakQuestion()" title="Read again" aria-label="Read the problem again">🔊</button>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="answer-input" onkeydown="handleEnter(event)" autocomplete="off">
+            <button onclick="checkAnswer()" id="submit-btn">Answer</button>
+        </div>
+
+        <div id="verb-translation"></div>
+
+        <div id="feedback"></div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Great job! 🎉</h1>
+        <div class="score-text" id="final-score">You solved all the problems!</div>
+        <button onclick="restartGame()">Start again</button>
+    </div>
+</div>
+
+<script>
+    function createSvgImage(emojiText, bgColor) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200"><rect width="100%" height="100%" fill="${bgColor}"/><text x="50%" y="50%" font-size="100" text-anchor="middle" dominant-baseline="central">${emojiText}</text></svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // 10 problems
+    // Words in [square brackets] are highlighted; their Ukrainian translations are listed in the same order
+    const tasks = [
+        {
+            question: "There were 5 apples in a basket. Mum [put] 4 more apples in. How many apples are in the basket now?",
+            translations: ["поклала"],
+            answer: "5+4=9",
+            image: createSvgImage("🍎", "#ffebee")
+        },
+        {
+            question: "10 birds were sitting on a branch. 3 birds [flew away]. How many birds are [left] on the branch?",
+            translations: ["полетіли", "залишилось"],
+            answer: "10-3=7",
+            image: createSvgImage("🐦", "#e3f2fd")
+        },
+        {
+            question: "Peter [has] 8 toy cars and Tom has 4 toy cars. How many toy cars do the boys have [altogether]?",
+            translations: ["має", "всього"],
+            answer: "8+4=12",
+            image: createSvgImage("🚗", "#e8f5e9")
+        },
+        {
+            question: "15 fish were swimming in a fish tank. The cat [caught] 2 fish. How many fish are [left]?",
+            translations: ["спіймав", "залишилось"],
+            answer: "15-2=13",
+            image: createSvgImage("🐟", "#e0f7fa")
+        },
+        {
+            question: "7 chocolates and 5 caramels [were lying] on the table. How many sweets are on the table [altogether]?",
+            translations: ["лежало", "всього"],
+            answer: "7+5=12",
+            image: createSvgImage("🍫", "#fff3e0")
+        },
+        {
+            question: "Grandma baked 14 croissants. Her grandchildren [ate] 6 croissants. How many croissants are [left]?",
+            translations: ["з'їли", "залишилось"],
+            answer: "14-6=8",
+            image: createSvgImage("🥐", "#f3e5f5")
+        },
+        {
+            question: "Emma had 6 pencils. Her brother [gave] her 5 more pencils. How many pencils does Emma have now?",
+            translations: ["подарував"],
+            answer: "6+5=11",
+            image: createSvgImage("✏️", "#fff9c4")
+        },
+        {
+            question: "11 balloons were hanging in the room. 3 balloons [popped]. How many balloons are [left]?",
+            translations: ["лопнули", "залишилось"],
+            answer: "11-3=8",
+            image: createSvgImage("🎈", "#ffcdd2")
+        },
+        {
+            question: "9 daisies and 6 tulips [were growing] in the meadow. How many flowers were growing in the meadow [altogether]?",
+            translations: ["росло", "всього"],
+            answer: "9+6=15",
+            image: createSvgImage("🌻", "#f0f4c3")
+        },
+        {
+            question: "A shop had 15 teddy bears. 5 teddy bears [were sold] in one day. How many teddy bears are [left]?",
+            translations: ["продали", "залишилось"],
+            answer: "15-5=10",
+            image: createSvgImage("🧸", "#d7ccc8")
+        }
+    ];
+
+    let currentTaskIndex = 0;
+    let correctAnswersCount = 0;
+
+    const questionText = document.getElementById("question-text");
+    const taskImage = document.getElementById("task-image");
+    const answerInput = document.getElementById("answer-input");
+    const feedback = document.getElementById("feedback");
+    const progressText = document.getElementById("progress");
+    const submitBtn = document.getElementById("submit-btn");
+    const quizScreen = document.getElementById("quiz-screen");
+    const finalScreen = document.getElementById("final-screen");
+
+    // ---- Reading aloud ----
+    let englishVoice = null;
+    function pickVoice() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        englishVoice =
+            voices.find(v => v.lang === "en-GB") ||
+            voices.find(v => v.lang && v.lang.startsWith("en")) ||
+            null;
+    }
+    if ("speechSynthesis" in window) {
+        pickVoice();
+        window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    function speak(text) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-GB";
+        if (englishVoice) utterance.voice = englishVoice;
+        utterance.rate = 0.9;
+        utterance.onstart = () => { hasSpoken = true; };
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Some browsers block sound until the user has touched the page.
+    // If the first problem could not be read on load, read it on the first click, tap or key press.
+    let hasSpoken = false;
+    function readIfBlocked() {
+        if (!hasSpoken && quizScreen.style.display !== "none") {
+            speak(plainText(tasks[currentTaskIndex].question));
+        }
+        document.removeEventListener("pointerdown", readIfBlocked);
+        document.removeEventListener("keydown", readIfBlocked);
+    }
+    document.addEventListener("pointerdown", readIfBlocked);
+    document.addEventListener("keydown", readIfBlocked);
+
+    const verbTranslation = document.getElementById("verb-translation");
+
+    function plainText(question) {
+        return question.replace(/[\[\]]/g, "");
+    }
+
+    function showQuestion(task) {
+        questionText.textContent = "";
+        verbTranslation.textContent = "";
+        const parts = task.question.split(/(\[[^\]]+\])/);
+        let wordIndex = 0;
+        parts.forEach(part => {
+            const m = part.match(/^\[([^\]]+)\]$/);
+            if (m) {
+                const word = document.createElement("span");
+                word.className = "verb";
+                word.textContent = m[1];
+                questionText.appendChild(word);
+
+                const line = document.createElement("div");
+                const en = document.createElement("span");
+                en.className = "verb-en";
+                en.textContent = m[1];
+                const uk = document.createElement("span");
+                uk.className = "verb-uk";
+                uk.lang = "uk";
+                uk.textContent = task.translations[wordIndex] || "";
+                line.appendChild(en);
+                line.appendChild(document.createTextNode(" — "));
+                line.appendChild(uk);
+                verbTranslation.appendChild(line);
+                wordIndex++;
+            } else if (part) {
+                questionText.appendChild(document.createTextNode(part));
+            }
+        });
+    }
+
+    function speakQuestion() {
+        speak(plainText(tasks[currentTaskIndex].question));
+        answerInput.focus();
+    }
+
+    function loadTask() {
+        const currentTask = tasks[currentTaskIndex];
+        showQuestion(currentTask);
+        taskImage.src = currentTask.image;
+        progressText.textContent = `Problem ${currentTaskIndex + 1} of ${tasks.length}`;
+        answerInput.value = "";
+        answerInput.disabled = false;
+        feedback.textContent = "";
+        submitBtn.style.display = "block";
+        answerInput.focus();
+        speak(plainText(currentTask.question));
+    }
+
+    // For addition, the numbers can be in either order: 5+4=9 and 4+5=9 are both correct
+    function isCorrect(userAnswer, correctAnswer) {
+        if (userAnswer === correctAnswer) return true;
+        const m = correctAnswer.match(/^(\d+)\+(\d+)=(\d+)$/);
+        return m !== null && userAnswer === `${m[2]}+${m[1]}=${m[3]}`;
+    }
+
+    function checkAnswer() {
+        let userAnswer = answerInput.value.replace(/\s+/g, '');
+        const correctAnswer = tasks[currentTaskIndex].answer;
+
+        if (userAnswer === "") {
+            feedback.textContent = "Please enter an expression!";
+            feedback.className = "incorrect";
+            return;
+        }
+
+        if (isCorrect(userAnswer, correctAnswer)) {
+            feedback.textContent = "Correct! ✅";
+            feedback.className = "correct";
+            correctAnswersCount++;
+        } else {
+            feedback.textContent = `Wrong ❌. The correct answer is: ${correctAnswer}`;
+            feedback.className = "incorrect";
+        }
+
+        answerInput.disabled = true;
+        submitBtn.style.display = "none";
+
+        setTimeout(() => {
+            currentTaskIndex++;
+            if (currentTaskIndex < tasks.length) {
+                loadTask();
+            } else {
+                showFinalScreen();
+            }
+        }, 2500);
+    }
+
+    function showFinalScreen() {
+        quizScreen.style.display = "none";
+        finalScreen.style.display = "block";
+        document.getElementById("final-score").textContent = `Your score: ${correctAnswersCount} out of ${tasks.length} correct!`;
+    }
+
+    function restartGame() {
+        currentTaskIndex = 0;
+        correctAnswersCount = 0;
+        quizScreen.style.display = "block";
+        finalScreen.style.display = "none";
+        loadTask();
+    }
+
+    function handleEnter(event) {
+        if (event.key === "Enter") {
+            checkAnswer();
+        }
+    }
+
+    window.onload = loadTask;
+
+</script>
+
+</body>
+</html>
