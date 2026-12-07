@@ -24,18 +24,20 @@ body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-
 h1,h2,h3,.task{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
 .wrap{max-width:1120px;margin:0 auto}
 .band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-header.band{background:var(--band);color:#fff;padding-bottom:28px}
-.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 32px;align-items:end}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+header.band{padding-bottom:0}
+main.band{padding-top:20px}
+footer .wrap{max-width:640px}
+.top{max-width:640px;background:var(--band);color:#fff;border-radius:18px;padding:24px 28px;display:grid;gap:16px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
 .lead{margin:0;color:#dfe4ff;max-width:60ch}
 .lead span{display:block;color:#b9c2f0;font-size:15px}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#ffffff1a;font-size:15px;font-weight:700}
 .chip i{width:12px;height:12px;border-radius:3px;background:var(--c)}
-.side{display:grid;gap:10px;justify-items:end}
+.side{display:flex;align-items:center;gap:16px}
 .meter{font-family:Fredoka,sans-serif;font-size:20px;white-space:nowrap}
 .meter b{font-size:30px}
-.bar{width:220px;height:10px;border-radius:9px;background:#ffffff26;overflow:hidden}
+.bar{flex:1;height:10px;border-radius:9px;background:#ffffff26;overflow:hidden}
 .bar>div{height:100%;width:0;background:#ffd23f;transition:width .4s}
 button{font:inherit;cursor:pointer}
 .w:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
@@ -78,7 +80,7 @@ button{font:inherit;cursor:pointer}
 .fb.err{color:var(--bad)}
 footer{font-size:14px;color:var(--soft)}
 footer a{color:inherit}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.side{justify-items:start}.bar{width:min(320px,100%)}}
+@media(max-width:600px){.top{padding:20px}}
 @media(max-width:760px){.card .body{padding:16px 20px 20px}}
 @media(max-width:600px){.nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"d d" "p n";position:sticky;bottom:0;background:var(--bg);padding:10px 0}.go{min-width:0;padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){.w.no,.card{animation:none}.bar>div{transition:none}}
