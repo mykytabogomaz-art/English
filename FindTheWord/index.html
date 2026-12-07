@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find the Word</title>
-<meta name="claude:search" content="An English worksheet for children that shows ten photos one at a time, with Back and Next buttons, each with a Present Continuous sentence such as The little boy is reading a book. Above each sentence a task asks to find the verb, the nouns or the adjective, and the learner taps the words to mark them. At the bottom is a word list with Ukrainian translations of every verb, noun and adjective. It works like a parts-of-speech exercise book page with highlighter colours.">
+<meta name="claude:search" content="An English worksheet for children that shows ten photos one at a time, with Back and Next buttons, each with a Present Continuous sentence such as The little boy is reading a book. Above each sentence a task asks to find the verb, the nouns or the adjective, and the learner taps the words to mark them. Numbered circles below jump to any picture. It works like a parts-of-speech exercise book page with highlighter colours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
    PICTURE the ten photo cards themselves, each with a tappable sentence
    COLOUR white paper, deep ink-blue band, three highlighter colours: verb orange-red, noun blue, adjective green
    TYPE Fredoka for titles and tasks + Nunito for sentences and text
-   LAYOUT header band with title, progress and buttons; cards in two columns (one on phones); word list in three columns at the end */
+   LAYOUT header band with title and progress; one card at a time, photo above the task and sentence; Back, number circles in one row, Next */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#11152b);--ink:light-dark(#16193a,#eef0ff);--soft:light-dark(#5a5f80,#aab0d6);--band:light-dark(#1b2a6b,#0b1029);--card:light-dark(#ffffff,#1a1f3d);--line:light-dark(#dfe3f3,#2c3360);--rule:light-dark(#e9eefc,#1d2346);--verb:light-dark(#e2461f,#ff7a55);--noun:light-dark(#1f5fe0,#6fa0ff);--adj:light-dark(#178a4a,#4fd38a);--bad:light-dark(#c0123c,#ff6b8b)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -37,12 +37,8 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;text-wrap:bala
 .meter b{font-size:30px}
 .bar{width:220px;height:10px;border-radius:9px;background:#ffffff26;overflow:hidden}
 .bar>div{height:100%;width:0;background:#ffd23f;transition:width .4s}
-.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 button{font:inherit;cursor:pointer}
-.btn{min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:800;font-size:15px}
-.btn:hover{background:#ffffff1a}
-.btn[aria-pressed=true]{background:#ffd23f;border-color:#ffd23f;color:#1b2a6b}
-.btn:focus-visible,.w:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.w:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .stage{max-width:640px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);animation:in .35s ease-out}
 @keyframes in{from{opacity:0;transform:translateX(24px)}}
@@ -50,15 +46,17 @@ button{font:inherit;cursor:pointer}
 .card.still{animation:none}
 @keyframes inb{from{opacity:0;transform:translateX(-24px)}}
 .card .body{display:flex;flex-direction:column;justify-content:center;padding:24px 28px}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"p d n";align-items:center;gap:12px;margin-top:20px}
+#prev{grid-area:p;justify-self:start}
+#next{grid-area:n;justify-self:end}
 .go{min-height:48px;min-width:104px;padding:8px 18px;border-radius:14px;border:2px solid var(--band);background:var(--card);color:var(--ink);font:600 18px Fredoka,sans-serif}
 :root[data-theme=dark] .go{border-color:#6f7bd0}
 .go:hover{background:var(--rule)}
 .go:disabled{opacity:.35;cursor:default}
 .go.ready{background:#ffd23f;border-color:#ffd23f;color:#1b2a6b}
 .go:focus-visible,.dot:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
-.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.dot{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--soft);font:600 15px Fredoka,sans-serif;padding:0}
+.dots{grid-area:d;display:flex;flex-wrap:nowrap;justify-content:center;gap:4px}
+.dot{flex:0 1 36px;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--soft);font:600 clamp(12px,3.6vw,15px) Fredoka,sans-serif;padding:0;display:grid;place-items:center}
 .dot.ok{background:var(--adj);border-color:var(--adj);color:#fff}
 .dot[aria-current=true]{border-color:var(--band);color:var(--ink);box-shadow:0 0 0 2px var(--band)}
 :root[data-theme=dark] .dot[aria-current=true]{border-color:#c9d0ff;box-shadow:0 0 0 2px #c9d0ff}
@@ -78,24 +76,11 @@ button{font:inherit;cursor:pointer}
 .fb{min-height:24px;margin:6px 0 0;font-size:15px;font-weight:700;color:var(--soft)}
 .fb.ok{color:var(--adj)}
 .fb.err{color:var(--bad)}
-.vocab{background:var(--rule)}
-
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
-.col{background:var(--card);border-radius:16px;padding:18px 20px;border-top:6px solid var(--c)}
-.col h3{margin:0 0 10px;font-size:22px;color:var(--c)}
-.col h3 small{font:700 15px Nunito,sans-serif;color:var(--soft);margin-left:6px}
-.col ul{list-style:none;margin:0;padding:0}
-.col li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
-.col li:last-child{border-bottom:0}
-.col li b{font-weight:800}
-.col li em{font-style:normal;color:var(--soft);font-size:14px;display:block;line-height:1.2}
-.col li span{color:var(--ink)}
 footer{font-size:14px;color:var(--soft)}
 footer a{color:inherit}
-@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr)}.side{justify-items:start}.btns{justify-content:flex-start}.bar{width:min(320px,100%)}}
-@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.card .body{padding:16px 20px 20px}}
-.count{display:none;font:600 20px Fredoka,sans-serif;white-space:nowrap}
-@media(max-width:600px){.dots{display:none}.count{display:block}.go{min-width:0;padding:8px 14px}.nav{position:sticky;bottom:0;background:var(--bg);padding:10px 0}}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.side{justify-items:start}.bar{width:min(320px,100%)}}
+@media(max-width:760px){.card .body{padding:16px 20px 20px}}
+@media(max-width:600px){.nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"d d" "p n";position:sticky;bottom:0;background:var(--bg);padding:10px 0}.go{min-width:0;padding:8px 14px}}
 @media(prefers-reduced-motion:reduce){.w.no,.card{animation:none}.bar>div{transition:none}}
 @media print{header.band{background:none;color:#000}.side{display:none}.card{break-inside:avoid}}
 </style>
@@ -115,10 +100,6 @@ footer a{color:inherit}
     <div class="side">
       <div class="meter"><b id="score">0</b> of <span id="total">10</span> done</div>
       <div class="bar"><div id="fill"></div></div>
-      <div class="btns">
-        <button class="btn" id="show" aria-pressed="false">Show answers</button>
-        <button class="btn" id="reset">Start again</button>
-      </div>
     </div>
   </div>
 </header>
@@ -129,17 +110,10 @@ footer a{color:inherit}
     <nav class="nav" aria-label="Pictures">
       <button class="go" id="prev" aria-label="Previous picture">‹ Back</button>
       <div class="dots" id="dots"></div>
-      <span class="count" id="count">1 / 10</span>
       <button class="go" id="next" aria-label="Next picture">Next ›</button>
     </nav>
   </div>
 </main>
-
-<section class="band vocab" id="words">
-  <div class="wrap">
-    <div class="cols" id="cols"></div>
-  </div>
-</section>
 
 <footer class="band">
   <div class="wrap">Photos: Unsplash, from the <a href="../DescribePicture/">Describe the Picture</a> exercise.</div>
@@ -165,16 +139,6 @@ footer a{color:inherit}
     { ask: 'noun', s: 'The man|n is|v washing|v|wash the black|a car|n .' },
     { ask: 'verb', s: 'The young|a woman|n is|v talking|v|talk on the phone|n .' }
   ];
-  const UA = {
-    read: 'читати', eat: 'їсти', ride: 'їхати, кататися', cook: 'готувати їжу', run: 'бігти',
-    play: 'грати', sleep: 'спати', drink: 'пити', wash: 'мити', talk: 'розмовляти',
-    boy: 'хлопчик', book: 'книжка', woman: 'жінка', chips: 'картопля фрі', man: 'чоловік',
-    bike: 'велосипед', city: 'місто', kitchen: 'кухня', dog: 'собака', field: 'поле',
-    boys: 'хлопчики', football: 'футбол', grass: 'трава', cat: 'кіт', girl: 'дівчинка',
-    water: 'вода', car: 'машина, автомобіль', phone: 'телефон',
-    little: 'маленький', happy: 'щасливий', big: 'великий', bright: 'світлий', brown: 'коричневий',
-    green: 'зелений', white: 'білий', cold: 'холодний', black: 'чорний', young: 'молодий'
-  };
   const IMG = ['photo-1540151812223-c30b3fab58e6', 'photo-1599231091952-5274031ead92', 'photo-1760365366785-8c5805de3085', 'photo-1556911220-e15b29be8c8f', 'photo-1768084368558-0c4f68278309', 'photo-1695054486205-e43fc0767dda', 'photo-1559074070-e6a37115631e', 'photo-1529079337819-f6d0024bd364', 'photo-1694678505383-676d78ea3b96', 'photo-1758611975583-fddf609226a0'].map(id => `https://images.unsplash.com/${id}?w=720&h=540&fit=crop&q=70&auto=format`);
   const TYPE = { v: 'verb', n: 'noun', a: 'adj' };
 
@@ -199,7 +163,6 @@ footer a{color:inherit}
   const state = hot.found || data.map(() => []);
   let cur = Number.isInteger(hot.cur) ? hot.cur : 0;
   let dir = '';
-  let showAll = false;
   window.claude?.hot?.snapshot?.(() => ({ found: state, cur }));
   data.forEach(d => { const im = new Image(); im.src = IMG[d.i]; });
 
@@ -217,7 +180,7 @@ footer a{color:inherit}
       if (t.w === '.') return '.';
       const sp = k ? ' ' : '';
       const found = state[d.i].includes(t.g) && t.type === d.ask;
-      const on = found || (showAll && t.type);
+      const on = found;
       const c = on ? ` style="--c:${color(t.type)}"` : '';
       return `${sp}<button class="w${on ? ' on' : ''}" data-c="${d.i}" data-k="${k}"${c}>${esc(t.w)}</button>`;
     }).join('').replace(/ \./g, '.');
@@ -258,7 +221,6 @@ footer a{color:inherit}
     document.getElementById('score').textContent = n;
     document.getElementById('total').textContent = data.length;
     document.getElementById('fill').style.width = (n / data.length * 100) + '%';
-    document.getElementById('count').textContent = `${cur + 1} / ${data.length}`;
     dots.innerHTML = data.map(d => `<button class="dot${isDone(d.i) ? ' ok' : ''}" data-go="${d.i}" aria-label="Picture ${d.i + 1}" aria-current="${d.i === cur}">${d.i + 1}</button>`).join('');
     prevBtn.disabled = cur === 0;
     nextBtn.disabled = cur === data.length - 1;
@@ -281,7 +243,7 @@ footer a{color:inherit}
 
   grid.addEventListener('click', e => {
     const b = e.target.closest('.w');
-    if (!b || showAll) return;
+    if (!b) return;
     const d = data[+b.dataset.c], t = d.toks[+b.dataset.k];
     const fb = document.getElementById('f' + d.i);
     if (state[d.i].length >= d.need) return;
@@ -301,39 +263,6 @@ footer a{color:inherit}
       fb.textContent = what;
     }
   });
-
-  const showBtn = document.getElementById('show');
-  showBtn.addEventListener('click', () => {
-    showAll = !showAll;
-    showBtn.setAttribute('aria-pressed', showAll);
-    showBtn.textContent = showAll ? 'Hide answers' : 'Show answers';
-    renderAll();
-  });
-  document.getElementById('reset').addEventListener('click', () => {
-    state.forEach(a => a.length = 0);
-    showAll = false;
-    cur = 0;
-    showBtn.setAttribute('aria-pressed', 'false');
-    showBtn.textContent = 'Show answers';
-    renderAll();
-  });
-
-  /* word list, built from the sentences so it always matches them */
-  const seen = { verb: new Map(), noun: new Map(), adj: new Map() };
-  data.forEach(d => d.toks.forEach(t => {
-    if (!t.type || !UA[t.base]) return;
-    if (!seen[t.type].has(t.base)) seen[t.type].set(t.base, t.w);
-  }));
-  document.getElementById('cols').innerHTML = ['verb', 'noun', 'adj'].map(type => {
-    const rows = [...seen[type]].map(([base, w]) => {
-      const en = type === 'verb'
-        ? `<b>${esc(base)}</b><em>${esc(w)}</em>`
-        : `<b>${esc(base)}</b>`;
-      return `<li><div>${en}</div><span>${esc(UA[base])}</span></li>`;
-    }).join('');
-    const t = T[type];
-    return `<div class="col" style="--c:${color(type)}"><h3>${t.many[0].toUpperCase() + t.many.slice(1)}<small>${t.ukMany}</small></h3><ul>${rows}</ul></div>`;
-  }).join('');
 
   renderAll();
 }
