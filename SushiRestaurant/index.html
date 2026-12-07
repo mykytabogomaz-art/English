@@ -74,6 +74,13 @@
   .topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
   .topbar h2 { flex: 1 1 auto; }
   audio { width: 100%; height: 36px; margin: 2px 0 6px; }
+  .minipics { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
+  .mini {
+    flex: 0 1 12vh; min-width: 0; max-width: 90px; border: 2px solid #e3d9cc; border-radius: 10px;
+    background: #fffdf9; padding: 2px; text-align: center;
+  }
+  .mini svg { width: 100%; height: auto; display: block; }
+  .mini span { display: block; font-size: clamp(.65rem, 1.6vh, .85rem); font-weight: 700; color: #1b7a3a; line-height: 1.1; overflow-wrap: anywhere; }
   .story { flex: 1; min-height: 0; overflow: hidden; line-height: 1.55; }
   .story p { margin: 0 0 .35em; }
   select {
@@ -94,6 +101,8 @@
   @media (max-width: 560px) {
     .pictures { grid-template-columns: repeat(3, 1fr); }
     .pic svg { max-height: 20vh; }
+    .minipics { gap: 5px; }
+    .mini span { font-size: .6rem; }
   }
 </style>
 </head>
@@ -120,6 +129,7 @@
       <h2>2. Listen and choose the missing words</h2>
     </div>
     <audio id="player" controls preload="auto" src="sushi.mp3"></audio>
+    <div class="minipics" id="minipics"></div>
     <div class="story" id="story"></div>
     <div class="bottombar">
       <span class="score" id="score">Correct: 0 / 10</span>
@@ -202,10 +212,11 @@ const SVGS = {
       })()}
     </g>
     <!-- a few big seeds to show the shape -->
+    <text x="60" y="20" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8" font-family="Segoe UI, Arial, sans-serif">кунжут</text>
     <g fill="#f3e3b5" stroke="#c9a96b" stroke-width="1.2">
-      <path d="M22 30 Q30 18 38 30 Q30 46 22 30 Z"/>
-      <path d="M52 22 Q60 10 68 22 Q60 38 52 22 Z"/>
-      <path d="M82 30 Q90 18 98 30 Q90 46 82 30 Z"/>
+      <path d="M24 40 Q31 29 38 40 Q31 54 24 40 Z"/>
+      <path d="M53 36 Q60 25 67 36 Q60 50 53 36 Z"/>
+      <path d="M82 40 Q89 29 96 40 Q89 54 82 40 Z"/>
     </g>
   </svg>`,
 
@@ -419,6 +430,9 @@ document.getElementById("again").addEventListener("click", () => {
   buildPart1();
   buildPart2();
 });
+
+document.getElementById("minipics").innerHTML =
+  MATCH_WORDS.map(w => `<div class="mini">${SVGS[w]}<span>${w}</span></div>`).join("");
 
 buildPart1();
 buildPart2();
