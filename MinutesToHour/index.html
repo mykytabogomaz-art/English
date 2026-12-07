@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Many Minutes to the Hour?</title>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --card: #fffdf8;
+    --ink: #1d2433;
+    --muted: #6b7280;
+    --line: #ddd5c4;
+    --accent: #d9480f;
+    --ok: #2b8a3e;
+    --ok-bg: #e6f4e8;
+    --bad: #c92a2a;
+    --bad-bg: #fbe9e9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px 14px 40px;
+  }
+  .card {
+    width: 100%;
+    max-width: 960px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 22px 26px 28px;
+    box-shadow: 0 10px 30px rgba(29, 36, 51, .08);
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .top b { color: var(--ink); }
+  .dots { display: flex; gap: 6px; margin: 12px 0 22px; }
+  .dot { flex: 1; height: 8px; border-radius: 4px; background: #e9e2d2; transition: background .25s; }
+  .dot.now { background: var(--ink); }
+  .dot.ok { background: var(--ok); }
+  .dot.half { background: #e8a13a; }
+  .dot.bad { background: var(--bad); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: 30px;
+    align-items: center;
+  }
+  .questions { display: flex; flex-direction: column; gap: 18px; }
+  .q {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 16px 14px;
+    background: #fff;
+  }
+  .q label {
+    display: block;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .q label .n {
+    display: inline-block;
+    width: 28px; height: 28px; line-height: 28px;
+    text-align: center;
+    border-radius: 50%;
+    background: var(--ink); color: #fff;
+    font-size: 15px;
+    margin-right: 6px;
+    vertical-align: 2px;
+  }
+  .q label .x { white-space: nowrap; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .q input {
+    width: 150px;
+    font: inherit;
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    letter-spacing: .04em;
+    padding: 8px 10px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+  }
+  .q input::placeholder { color: #c5bca9; font-weight: 500; }
+  .q input:focus { border-color: var(--ink); }
+  .q input.ok { border-color: var(--ok); background: var(--ok-bg); }
+  .q input.bad { border-color: var(--bad); background: var(--bad-bg); }
+  .fb { font-size: 16px; font-weight: 700; min-height: 22px; }
+  .fb.ok { color: var(--ok); }
+  .fb.bad { color: var(--bad); }
+
+  .actions { display: flex; align-items: center; gap: 14px; }
+  button.main {
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    min-height: 56px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #fff;
+    cursor: pointer;
+  }
+  button.main:hover { background: #2c3650; }
+  #mainBtn { flex: none; width: 160px; padding: 0; }
+  button.main:focus-visible, .hint-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .msg { font-size: 16px; font-weight: 600; color: var(--muted); min-height: 22px; }
+
+  .clockside { text-align: center; }
+  svg.clock { width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto; }
+  .hand { transform-origin: 150px 150px; }
+  .mins { opacity: 0; transition: opacity .25s; }
+  .show-mins .mins { opacity: 1; }
+  .play {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+    gap: 6px 8px; margin-top: 4px; font-size: 16px; font-weight: 600;
+  }
+  .step-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 44px; padding: 0 18px; border: 0; border-radius: 999px;
+    background: var(--accent); color: #fff; cursor: pointer;
+    font: inherit; font-size: 18px; font-weight: 700;
+  }
+  .step-btn svg { width: 20px; height: 20px; }
+  .step-btn:hover { background: #b83c0b; }
+  .step-btn:disabled { background: #e9e2d2; color: #9aa1ad; cursor: default; }
+  .step-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .play-row { display: flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
+  .play input {
+    width: 52px; font: inherit; font-size: 20px; font-weight: 700; text-align: center;
+    padding: 6px 4px; border: 2px solid var(--line); border-radius: 10px;
+    background: #fff; color: var(--ink); outline: none;
+  }
+  .play input:focus { border-color: var(--ink); }
+  .icon-btn {
+    width: 40px; height: 40px; flex: none; padding: 0; border: 0; border-radius: 50%;
+    background: var(--accent); color: #fff; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:hover { background: #b83c0b; }
+  .icon-btn.ghost { background: none; color: var(--muted); border: 1px solid var(--line); }
+  .icon-btn.ghost:hover { background: #f1ecdf; color: var(--ink); }
+  .icon-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .icon-btn svg { width: 22px; height: 22px; display: block; }
+  .hint-btn {
+    margin-bottom: 12px;
+    background: none;
+    border: 1px dashed var(--line);
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .hint-btn:hover { color: var(--ink); border-color: var(--muted); }
+
+  .result { text-align: center; max-width: 520px; margin: 0 auto; }
+  .result h1 { font-size: 26px; margin: 6px 0 0; }
+  .result .big { font-size: 64px; font-weight: 800; line-height: 1; margin: 18px 0 6px; }
+  .result .big span { color: var(--muted); font-size: 34px; font-weight: 700; }
+  .result p { font-size: 18px; margin: 8px 0 20px; }
+  .review { list-style: none; padding: 0; margin: 0 0 22px; text-align: left; }
+  .review li {
+    display: flex; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; border-radius: 10px; font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .review li:nth-child(odd) { background: #f6f2e8; }
+  .r-ok { color: var(--ok); font-weight: 700; }
+  .r-bad { color: var(--bad); font-weight: 700; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; gap: 18px; }
+    .clockside { order: -1; }
+    svg.clock { max-width: 330px; }
+    .q label { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <section id="game">
+    <div class="top">
+      <span>Task <b id="qnum">1</b> of 10</span>
+      <span>Correct answers: <b id="score">0</b></span>
+    </div>
+    <div class="dots" id="dots"></div>
+
+    <div class="layout">
+      <form class="questions" id="form" autocomplete="off" novalidate>
+        <div class="q">
+          <label for="a1"><span class="n">1</span>What time does the clock show?</label>
+          <div class="row">
+            <input id="a1" type="text" placeholder="0:00" maxlength="5" aria-describedby="f1">
+            <span class="fb" id="f1" role="status"></span>
+          </div>
+        </div>
+        <div class="q">
+          <label for="a2"><span class="n">2</span>How many minutes until <span class="x" id="xText">12 o’clock</span>?</label>
+          <div class="row">
+            <input id="a2" type="text" inputmode="numeric" placeholder="?" maxlength="2" aria-describedby="f2">
+            <span class="fb" id="f2" role="status"></span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="main" type="submit" id="mainBtn">Check</button>
+          <span class="msg" id="msg" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div class="clockside" id="clockWrap">
+        <button type="button" class="hint-btn" id="hintBtn">Show minutes on the clock face</button>
+        <svg class="clock" viewBox="-34 -34 368 368" role="img" aria-label="Clock with hands" id="clock"></svg>
+        <div class="play">
+          <button type="button" class="step-btn" id="stepBtn" aria-label="Move the minute hand forward 1 minute">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+            +1 min
+          </button>
+          <button type="button" class="icon-btn ghost" id="resetBtn" title="Turn the clock back" aria-label="Turn the clock back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="result hidden">
+    <h1>Game complete!</h1>
+    <div class="big"><b id="finalScore">0</b><span> / 20</span></div>
+    <p id="finalText"></p>
+    <ul class="review" id="review"></ul>
+    <button class="main" type="button" id="againBtn" style="width:100%">Play again</button>
+  </section>
+</main>
+
+<script>
+(function () {
+  var TOTAL = 10;
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- clock ----------
+  var clock = $('clock');
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function polar(r, deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return [150 + r * Math.cos(a), 150 + r * Math.sin(a)];
+  }
+  clock.appendChild(el('circle', { cx: 150, cy: 150, r: 144, fill: '#1d2433' }));
+  clock.appendChild(el('circle', { cx: 150, cy: 150, r: 136, fill: '#ffffff' }));
+  for (var i = 0; i < 60; i++) {
+    var big = i % 5 === 0;
+    var p1 = polar(big ? 121 : 127, i * 6), p2 = polar(133, i * 6);
+    clock.appendChild(el('line', {
+      x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+      stroke: big ? '#1d2433' : '#9aa1ad',
+      'stroke-width': big ? 3.5 : 1.5, 'stroke-linecap': 'round'
+    }));
+  }
+  for (var h = 1; h <= 12; h++) {
+    var p = polar(103, h * 30);
+    clock.appendChild(el('text', {
+      x: p[0], y: p[1], 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': 25, 'font-weight': 700, fill: '#1d2433', 'font-family': 'inherit'
+    }, h));
+    var q = polar(77, h * 30);
+    clock.appendChild(el('text', {
+      x: q[0], y: q[1], 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': 12, 'font-weight': 700, fill: '#d9480f', 'class': 'mins', 'font-family': 'inherit'
+    }, h === 12 ? '00' : h * 5));
+  }
+  var hourHand = el('line', {
+    x1: 150, y1: 162, x2: 150, y2: 88, stroke: '#1d2433',
+    'stroke-width': 8, 'stroke-linecap': 'round', 'class': 'hand'
+  });
+  var minHand = el('line', {
+    x1: 150, y1: 168, x2: 150, y2: 34, stroke: '#d9480f',
+    'stroke-width': 4.5, 'stroke-linecap': 'round', 'class': 'hand'
+  });
+  clock.appendChild(hourHand);
+  clock.appendChild(minHand);
+  // minute counter that travels with the minute hand
+  var badge = el('g', { visibility: 'hidden' });
+  var badgeText = el('text', {
+    x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+    'font-size': 17, 'font-weight': 800, fill: '#ffffff', 'font-family': 'inherit'
+  }, '');
+  badge.appendChild(el('circle', { cx: 0, cy: 0, r: 15, fill: '#d9480f', stroke: '#ffffff', 'stroke-width': 2.5 }));
+  badge.appendChild(badgeText);
+  clock.appendChild(badge);
+  function showBadge(n, totalMin) {
+    var p = polar(164, totalMin * 6);   // outside the clock face
+    badge.setAttribute('transform', 'translate(' + p[0] + ' ' + p[1] + ')');
+    badgeText.textContent = n;
+    badge.setAttribute('visibility', 'visible');
+  }
+  function hideBadge() { badge.setAttribute('visibility', 'hidden'); }
+  clock.appendChild(el('circle', { cx: 150, cy: 150, r: 8, fill: '#1d2433' }));
+  clock.appendChild(el('circle', { cx: 150, cy: 150, r: 3, fill: '#ffffff' }));
+
+  // angle is based on total minutes so the hands always move forwards
+  function setClock(totalMin, seconds) {
+    var tr = seconds ? 'transform ' + seconds + 's ease-in-out' : 'none';
+    hourHand.style.transition = tr;
+    minHand.style.transition = tr;
+    hourHand.style.transform = 'rotate(' + (totalMin * 0.5) + 'deg)';
+    minHand.style.transform = 'rotate(' + (totalMin * 6) + 'deg)';
+  }
+
+  // ---------- game ----------
+  var rounds, idx, score, attempts, done, results;
+  var inputs = [$('a1'), $('a2')], fbs = [$('f1'), $('f2')];
+  var msg = $('msg'), mainBtn = $('mainBtn'), stepBtn = $('stepBtn');
+  var locked, correct, given;
+
+  function fmt(t) { return t.h + ':' + (t.m < 10 ? '0' : '') + t.m; }
+  function minutesWord(x) {
+    return x === 1 ? 'minute' : 'minutes';
+  }
+  function addMinutes(t, x) {
+    var total = (t.h % 12) * 60 + t.m + x;
+    var hh = Math.floor(total / 60) % 12;
+    return { h: hh === 0 ? 12 : hh, m: total % 60 };
+  }
+
+  function baseMinutes() {
+    var t = rounds[idx].now;
+    return (t.h % 12) * 60 + t.m;
+  }
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function makeRounds() {
+    // first 3 tasks use 11 o'clock, then other hours with no repeats
+    var others = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]);
+    var hours = [11, 11, 11].concat(others.slice(0, TOTAL - 3));
+    var mins11 = shuffle([52, 53, 54, 55, 56, 57, 58, 59]);   // so 11:5x times do not repeat
+    return hours.map(function (hh, i) {
+      var mm = i < 3 ? mins11[i] : 52 + Math.floor(Math.random() * 8);   // minutes from 52 to 59
+      var now = { h: hh, m: mm };
+      var x = 60 - mm;                                // minutes until X:00
+      return { now: now, x: x, later: addMinutes(now, x) };
+    });
+  }
+
+  function drawDots() {
+    var box = $('dots');
+    box.innerHTML = '';
+    for (var i = 0; i < TOTAL; i++) {
+      var d = document.createElement('div');
+      var cls = '';
+      if (i < results.length) cls = results[i].pts === 2 ? ' ok' : results[i].pts === 1 ? ' half' : ' bad';
+      else if (i === idx) cls = ' now';
+      d.className = 'dot' + cls;
+      box.appendChild(d);
+    }
+  }
+
+  function setFb(i, text, kind) {
+    fbs[i].textContent = text;
+    fbs[i].className = 'fb' + (kind ? ' ' + kind : '');
+  }
+
+  function showRound() {
+    var r = rounds[idx];
+    attempts = 0;
+    done = false;
+    locked = [false, false];
+    correct = [false, false];
+    given = ['', ''];
+    stopPlay();
+    setClock(baseMinutes(), 0.7);
+    steps = 0;
+    stepBtn.disabled = false;
+    $('qnum').textContent = idx + 1;
+    $('score').textContent = score;
+    $('xText').textContent = r.later.h + ' o’clock';
+    for (var i = 0; i < 2; i++) {
+      inputs[i].value = '';
+      inputs[i].className = '';
+      inputs[i].readOnly = false;
+      setFb(i, '', '');
+    }
+    mainBtn.textContent = 'Check';
+    msg.textContent = '';
+    drawDots();
+    inputs[0].focus();
+  }
+
+  function parse(text) {
+    var t = /^\s*(\d{1,2})\s*:\s*(\d{2})\s*$/.exec(text);
+    if (!t) return null;
+    var hh = parseInt(t[1], 10), mm = parseInt(t[2], 10);
+    if (hh > 23 || mm > 59) return null;
+    return { h: hh, m: mm };
+  }
+  function parseCount(text) {
+    var t = /^\s*(\d{1,2})\s*$/.exec(text);
+    if (!t) return null;
+    var n = parseInt(t[1], 10);
+    return n >= 1 ? n : null;
+  }
+  function show(i, v) { return i === 0 ? fmt(v) : v + ' min'; }
+  function same(a, b) { return a.m === b.m && a.h % 12 === b.h % 12; }
+
+  function check() {
+    var r = rounds[idx];
+    var answers = [r.now, r.x];
+    var parsed = [null, null];
+    var i;
+
+    // first check that both answers are written in the right format
+    for (i = 0; i < 2; i++) {
+      if (locked[i]) continue;
+      parsed[i] = i === 0 ? parse(inputs[i].value) : parseCount(inputs[i].value);
+      if (!parsed[i]) {
+        msg.textContent = i === 1
+          ? 'Write the number of minutes as a number, for example 7'
+          : /^\s*\d{3,4}\s*$/.test(inputs[i].value)
+          ? 'Put a colon between the hours and the minutes, for example 7:43'
+          : 'Answer both questions, for example 7:43';
+        inputs[i].focus();
+        return;
+      }
+    }
+    msg.textContent = '';
+    attempts++;
+
+    var firstWrong = -1;
+    for (i = 0; i < 2; i++) {
+      if (locked[i]) continue;
+      given[i] = show(i, parsed[i]);
+      if (i === 0 ? same(parsed[i], answers[i]) : parsed[i] === answers[i]) {
+        // a point is given if correct on the first or second try;
+        // it can be corrected any time, but later tries get no point
+        correct[i] = attempts <= 2;
+        locked[i] = true;
+        inputs[i].readOnly = true;
+        inputs[i].className = 'ok';
+        setFb(i, '✓ Correct', 'ok');
+      } else {
+        // a mistake can always be fixed: the right answer is not shown
+        inputs[i].className = 'bad';
+        setFb(i, 'Try again', 'bad');
+        if (firstWrong < 0) firstWrong = i;
+      }
+    }
+
+    if (locked[0] && locked[1]) {
+      finishRound();
+    } else if (firstWrong >= 0) {
+      inputs[firstWrong].focus();
+      inputs[firstWrong].select();
+    }
+  }
+
+  function finishRound() {
+    var r = rounds[idx];
+    done = true;
+    var pts = (correct[0] ? 1 : 0) + (correct[1] ? 1 : 0);
+    score += pts;
+    results.push({ r: r, pts: pts, ok: correct.slice(), given: given.slice() });
+    $('score').textContent = score;
+    mainBtn.textContent = idx === TOTAL - 1 ? 'Results' : 'Next';
+    drawDots();
+    mainBtn.focus();
+  }
+
+  function showResult() {
+    $('game').classList.add('hidden');
+    $('result').classList.remove('hidden');
+    $('finalScore').textContent = score;
+    $('finalText').textContent =
+      score === TOTAL * 2 ? 'Excellent! All your answers are correct.' :
+      score >= 16 ? 'Very good!' :
+      score >= 10 ? 'Not bad. Just a little more practice!' :
+      'Keep practising — you will get there.';
+    var ul = $('review');
+    ul.innerHTML = '';
+    results.forEach(function (res, i) {
+      var li = document.createElement('li');
+      var left = document.createElement('span');
+      left.textContent = (i + 1) + '. ' + fmt(res.r.now) + '  →  ' + fmt(res.r.later) + ' in ' + res.r.x + ' min';
+      var right = document.createElement('span');
+      right.className = res.pts === 2 ? 'r-ok' : 'r-bad';
+      right.textContent = (res.ok[0] ? '✓' : '✗') + ' ' + (res.ok[1] ? '✓' : '✗');
+      li.appendChild(left);
+      li.appendChild(right);
+      ul.appendChild(li);
+    });
+    $('againBtn').focus();
+  }
+
+  function start() {
+    rounds = makeRounds();
+    idx = 0;
+    score = 0;
+    results = [];
+    $('result').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    showRound();
+  }
+
+  inputs.forEach(function (inp, i) {
+    inp.addEventListener('input', function () {
+      if (locked[i]) return;
+      inp.className = '';
+      setFb(i, '', '');
+    });
+  });
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!done) { check(); return; }
+    if (idx === TOTAL - 1) { showResult(); return; }
+    idx++;
+    showRound();
+  });
+
+  $('hintBtn').addEventListener('click', function () {
+    var on = $('clockWrap').classList.toggle('show-mins');
+    this.textContent = on ? 'Hide minutes on the clock face' : 'Show minutes on the clock face';
+  });
+
+  // "+1 min" button: the hand jumps one minute, but not past X:00
+  var steps = 0, hideTimer = null;
+  function stopPlay() {
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+    hideBadge();
+  }
+  stepBtn.addEventListener('click', function () {
+    var r = rounds[idx];
+    if (steps >= r.x) return;
+    steps++;
+    setClock(baseMinutes() + steps, 0);
+    showBadge(steps, baseMinutes() + steps);
+    if (hideTimer) clearTimeout(hideTimer);
+    hideTimer = setTimeout(hideBadge, 1000);     // hide the counter after one second
+    stepBtn.disabled = steps >= r.x;
+  });
+  $('resetBtn').addEventListener('click', function () {
+    stopPlay();
+    steps = 0;
+    stepBtn.disabled = false;
+    setClock(baseMinutes(), 0.5);
+  });
+
+  $('againBtn').addEventListener('click', start);
+
+  start();
+})();
+</script>
+</body>
+</html>
