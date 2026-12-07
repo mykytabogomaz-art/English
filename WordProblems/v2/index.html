@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Problems - Enter the Expression</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #3ba4d8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        #game-container {
+            background-color: #ffffff;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            margin-top: 0;
+            color: #222;
+            font-size: 28px;
+        }
+        #progress {
+            font-size: 16px;
+            color: #777;
+            margin-bottom: 15px;
+        }
+        .image-container img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+        .question-text {
+            font-size: 22px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        .input-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        input[type="text"] {
+            padding: 12px;
+            font-size: 20px;
+            width: 200px;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #3ba4d8;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 18px;
+            background-color: #3ba4d8;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #2b82ac;
+        }
+        #feedback {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            min-height: 25px;
+        }
+        .verb {
+            color: #1f6f99;
+            font-weight: 700;
+        }
+        #verb-translation {
+            margin-top: 15px;
+            font-size: 20px;
+            color: #555;
+        }
+        #verb-translation .verb-en {
+            color: #1f6f99;
+            font-weight: 700;
+        }
+        #verb-translation .verb-uk {
+            color: #e67e22;
+            font-weight: 700;
+        }
+        .correct { color: #28a745; }
+        .incorrect { color: #dc3545; }
+
+        #final-screen { display: none; }
+        .question-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .question-row .question-text { margin-bottom: 0; }
+        #speak-btn {
+            flex: none;
+            padding: 8px 12px;
+            font-size: 22px;
+            line-height: 1;
+        }
+        .score-text {
+            font-size: 26px;
+            margin: 20px 0;
+            color: #3ba4d8;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="quiz-screen">
+        <h1>Word Problems</h1>
+        <div id="progress">Problem 1 of 5</div>
+
+        <div class="image-container">
+            <img id="task-image" src="" alt="Illustration for the problem">
+        </div>
+
+        <div class="question-row">
+            <div id="question-text" class="question-text">Loading...</div>
+            <button id="speak-btn" onclick="speakQuestion()" title="Read again" aria-label="Read the problem again">🔊</button>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="answer-input" onkeydown="handleEnter(event)" autocomplete="off">
+            <button onclick="checkAnswer()" id="submit-btn">Answer</button>
+        </div>
+
+        <div id="verb-translation"></div>
+
+        <div id="feedback"></div>
+    </div>
+
+    <div id="final-screen">
+        <h1>Great job! 🎉</h1>
+        <div class="score-text" id="final-score">You solved all the problems!</div>
+        <button onclick="restartGame()">Start again</button>
+    </div>
+</div>
+
+<script>
+    function createSvgImage(emojiText, bgColor) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200"><rect width="100%" height="100%" fill="${bgColor}"/><text x="50%" y="50%" font-size="100" text-anchor="middle" dominant-baseline="central">${emojiText}</text></svg>`;
+        return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    // 5 problems
+    // Words in [square brackets] are highlighted; their Ukrainian translations are listed in the same order
+    const tasks = [
+        {
+            question: "There were 6 ducks on a pond. 5 more ducks [swam] to the pond. How many ducks are on the pond now?",
+            translations: ["припливли"],
+            answer: "6+5=11",
+            image: createSvgImage("🦆", "#e3f2fd")
+        },
+        {
+            question: "12 cookies were on a plate. Kate [took] 4 cookies. How many cookies are [left] on the plate?",
+            translations: ["взяла", "залишилось"],
+            answer: "12-4=8",
+            image: createSvgImage("🍪", "#fff3e0")
+        },
+        {
+            question: "Ben [has] 9 stickers and Anna has 7 stickers. How many stickers do the children have [altogether]?",
+            translations: ["має", "всього"],
+            answer: "9+7=16",
+            image: createSvgImage("⭐", "#fff9c4")
+        },
+        {
+            question: "13 butterflies were sitting on flowers. 6 butterflies [flew away]. How many butterflies are [left]?",
+            translations: ["полетіли", "залишилось"],
+            answer: "13-6=7",
+            image: createSvgImage("🦋", "#f3e5f5")
+        },
+        {
+            question: "8 red cups and 6 blue cups [were standing] on the shelf. How many cups are on the shelf [altogether]?",
+            translations: ["стояло", "всього"],
+            answer: "8+6=14",
+            image: createSvgImage("🥤", "#ffebee")
+        }
+    ];
+
+    let currentTaskIndex = 0;
+    let correctAnswersCount = 0;
+
+    const questionText = document.getElementById("question-text");
+    const taskImage = document.getElementById("task-image");
+    const answerInput = document.getElementById("answer-input");
+    const feedback = document.getElementById("feedback");
+    const progressText = document.getElementById("progress");
+    const submitBtn = document.getElementById("submit-btn");
+    const quizScreen = document.getElementById("quiz-screen");
+    const finalScreen = document.getElementById("final-screen");
+
+    // ---- Reading aloud ----
+    let englishVoice = null;
+    function pickVoice() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        englishVoice =
+            voices.find(v => v.lang === "en-GB") ||
+            voices.find(v => v.lang && v.lang.startsWith("en")) ||
+            null;
+    }
+    if ("speechSynthesis" in window) {
+        pickVoice();
+        window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    function speak(text) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-GB";
+        if (englishVoice) utterance.voice = englishVoice;
+        utterance.rate = 0.9;
+        utterance.onstart = () => { hasSpoken = true; };
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Some browsers block sound until the user has touched the page.
+    // If the first problem could not be read on load, read it on the first click, tap or key press.
+    let hasSpoken = false;
+    function readIfBlocked() {
+        if (!hasSpoken && quizScreen.style.display !== "none") {
+            speak(plainText(tasks[currentTaskIndex].question));
+        }
+        document.removeEventListener("pointerdown", readIfBlocked);
+        document.removeEventListener("keydown", readIfBlocked);
+    }
+    document.addEventListener("pointerdown", readIfBlocked);
+    document.addEventListener("keydown", readIfBlocked);
+
+    const verbTranslation = document.getElementById("verb-translation");
+
+    function plainText(question) {
+        return question.replace(/[\[\]]/g, "");
+    }
+
+    function showQuestion(task) {
+        questionText.textContent = "";
+        verbTranslation.textContent = "";
+        const parts = task.question.split(/(\[[^\]]+\])/);
+        let wordIndex = 0;
+        parts.forEach(part => {
+            const m = part.match(/^\[([^\]]+)\]$/);
+            if (m) {
+                const word = document.createElement("span");
+                word.className = "verb";
+                word.textContent = m[1];
+                questionText.appendChild(word);
+
+                const line = document.createElement("div");
+                const en = document.createElement("span");
+                en.className = "verb-en";
+                en.textContent = m[1];
+                const uk = document.createElement("span");
+                uk.className = "verb-uk";
+                uk.lang = "uk";
+                uk.textContent = task.translations[wordIndex] || "";
+                line.appendChild(en);
+                line.appendChild(document.createTextNode(" — "));
+                line.appendChild(uk);
+                verbTranslation.appendChild(line);
+                wordIndex++;
+            } else if (part) {
+                questionText.appendChild(document.createTextNode(part));
+            }
+        });
+    }
+
+    function speakQuestion() {
+        speak(plainText(tasks[currentTaskIndex].question));
+        answerInput.focus();
+    }
+
+    function loadTask() {
+        const currentTask = tasks[currentTaskIndex];
+        showQuestion(currentTask);
+        taskImage.src = currentTask.image;
+        progressText.textContent = `Problem ${currentTaskIndex + 1} of ${tasks.length}`;
+        answerInput.value = "";
+        answerInput.disabled = false;
+        feedback.textContent = "";
+        submitBtn.style.display = "block";
+        answerInput.focus();
+        speak(plainText(currentTask.question));
+    }
+
+    // For addition, the numbers can be in either order: 5+4=9 and 4+5=9 are both correct
+    function isCorrect(userAnswer, correctAnswer) {
+        if (userAnswer === correctAnswer) return true;
+        const m = correctAnswer.match(/^(\d+)\+(\d+)=(\d+)$/);
+        return m !== null && userAnswer === `${m[2]}+${m[1]}=${m[3]}`;
+    }
+
+    function checkAnswer() {
+        let userAnswer = answerInput.value.replace(/\s+/g, '');
+        const correctAnswer = tasks[currentTaskIndex].answer;
+
+        if (userAnswer === "") {
+            feedback.textContent = "Please enter an expression!";
+            feedback.className = "incorrect";
+            return;
+        }
+
+        if (isCorrect(userAnswer, correctAnswer)) {
+            feedback.textContent = "Correct! ✅";
+            feedback.className = "correct";
+            correctAnswersCount++;
+        } else {
+            feedback.textContent = `Wrong ❌. The correct answer is: ${correctAnswer}`;
+            feedback.className = "incorrect";
+        }
+
+        answerInput.disabled = true;
+        submitBtn.style.display = "none";
+
+        setTimeout(() => {
+            currentTaskIndex++;
+            if (currentTaskIndex < tasks.length) {
+                loadTask();
+            } else {
+                showFinalScreen();
+            }
+        }, 2500);
+    }
+
+    function showFinalScreen() {
+        quizScreen.style.display = "none";
+        finalScreen.style.display = "block";
+        document.getElementById("final-score").textContent = `Your score: ${correctAnswersCount} out of ${tasks.length} correct!`;
+    }
+
+    function restartGame() {
+        currentTaskIndex = 0;
+        correctAnswersCount = 0;
+        quizScreen.style.display = "block";
+        finalScreen.style.display = "none";
+        loadTask();
+    }
+
+    function handleEnter(event) {
+        if (event.key === "Enter") {
+            checkAnswer();
+        }
+    }
+
+    window.onload = loadTask;
+
+</script>
+
+</body>
+</html>
