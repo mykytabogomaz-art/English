@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find the Word</title>
-<meta name="claude:search" content="An English worksheet for children that shows ten photos one at a time, with Back and Next buttons, each with a Present Continuous sentence such as The little boy is reading a book. Above each sentence a task asks to find the verb, the nouns or the adjective, and the learner taps the words to mark them. Numbered circles below jump to any picture. It works like a parts-of-speech exercise book page with highlighter colours.">
+<meta name="claude:search" content="An English worksheet for children that shows ten photos one at a time, with Back and Next buttons, each with a short Present Continuous sentence such as The boy is reading. Above each sentence a task asks to find the verb, the nouns or the adjective, and the learner taps the words to mark them. Numbered circles below jump to any picture. It works like a parts-of-speech exercise book page with highlighter colours.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -128,16 +128,16 @@ footer a{color:inherit}
   };
   /* word|type|base  — type: v verb, n noun, a adjective; base = dictionary form */
   const CARDS = [
-    { ask: 'verb', s: 'The little|a boy|n is|v reading|v|read a book|n .' },
-    { ask: 'adj',  s: 'The happy|a woman|n is|v eating|v|eat chips|n .' },
-    { ask: 'noun', s: 'The man|n is|v riding|v|ride a bike|n in the big|a city|n .' },
-    { ask: 'verb', s: 'The woman|n is|v cooking|v|cook in the bright|a kitchen|n .' },
-    { ask: 'adj',  s: 'The brown|a dog|n is|v running|v|run in the field|n .' },
-    { ask: 'noun', s: 'The boys|n are|v playing|v|play football|n on the green|a grass|n .' },
-    { ask: 'verb', s: 'The white|a cat|n is|v sleeping|v|sleep .' },
-    { ask: 'adj',  s: 'The girl|n is|v drinking|v|drink cold|a water|n .' },
-    { ask: 'noun', s: 'The man|n is|v washing|v|wash the black|a car|n .' },
-    { ask: 'verb', s: 'The young|a woman|n is|v talking|v|talk on the phone|n .' }
+    { ask: 'verb', s: 'The boy|n is|v reading|v|read .' },
+    { ask: 'adj',  s: 'The happy|a woman|n is|v eating|v|eat .' },
+    { ask: 'noun', s: 'The man|n is|v cycling|v|cycle .' },
+    { ask: 'verb', s: 'The woman|n is|v cooking|v|cook .' },
+    { ask: 'adj',  s: 'The brown|a dog|n is|v running|v|run .' },
+    { ask: 'noun', s: 'The boys|n are|v playing|v|play .' },
+    { ask: 'verb', s: 'The cat|n is|v sleeping|v|sleep .' },
+    { ask: 'adj',  s: 'The little|a girl|n is|v drinking|v|drink .' },
+    { ask: 'noun', s: 'The man|n is|v washing|v|wash a car|n .' },
+    { ask: 'verb', s: 'The woman|n is|v talking|v|talk .' }
   ];
   const IMG = ['photo-1540151812223-c30b3fab58e6', 'photo-1599231091952-5274031ead92', 'photo-1760365366785-8c5805de3085', 'photo-1556911220-e15b29be8c8f', 'photo-1768084368558-0c4f68278309', 'photo-1695054486205-e43fc0767dda', 'photo-1559074070-e6a37115631e', 'photo-1529079337819-f6d0024bd364', 'photo-1694678505383-676d78ea3b96', 'photo-1758611975583-fddf609226a0'].map(id => `https://images.unsplash.com/${id}?w=720&h=540&fit=crop&q=70&auto=format`);
   const TYPE = { v: 'verb', n: 'noun', a: 'adj' };
