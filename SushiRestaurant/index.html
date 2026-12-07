@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Family Dinner at the Sushi Restaurant</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #fdf6ec;
+    color: #2b2b2b;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 14px 60px; }
+  h1 { text-align: center; color: #b3261e; font-size: 1.7rem; margin: 10px 0 4px; }
+  h2 { color: #333; font-size: 1.3rem; margin: 0 0 6px; }
+  .hint { color: #666; margin: 0 0 16px; font-size: 1.05rem; }
+  .card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+    margin-top: 18px;
+  }
+
+  /* ---------- Part 1: matching ---------- */
+  .pictures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+  }
+  .pic {
+    border: 3px solid #e3d9cc;
+    border-radius: 16px;
+    background: #fffdf9;
+    padding: 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform .15s, border-color .15s, background .15s;
+    user-select: none;
+  }
+  .pic:hover { transform: translateY(-2px); }
+  .pic svg { width: 100%; max-width: 130px; height: auto; display: block; margin: 0 auto; }
+  .pic .label {
+    min-height: 34px;
+    margin-top: 6px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1b7a3a;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pic.done { border-color: #2e9e52; background: #eaf8ee; cursor: default; }
+  .pic.done:hover { transform: none; }
+  .pic.wrong { border-color: #d93025; background: #fdecea; animation: shake .35s; }
+  .pic.ready { border-color: #f2a516; }
+
+  .words {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    margin-top: 20px;
+  }
+  .word {
+    font-size: 1.15rem;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 30px;
+    border: 3px solid #f2a516;
+    background: #fff4dc;
+    cursor: pointer;
+    user-select: none;
+    transition: transform .15s, background .15s;
+  }
+  .word:hover { transform: scale(1.05); }
+  .word.selected { background: #f2a516; color: #fff; transform: scale(1.08); }
+  .word.used { visibility: hidden; }
+  .word.wrong { border-color: #d93025; background: #fdecea; animation: shake .35s; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .progress { text-align: center; margin-top: 14px; font-size: 1.05rem; color: #555; }
+  .well-done {
+    text-align: center; font-size: 1.35rem; font-weight: 700; color: #1b7a3a;
+    margin-top: 14px; display: none;
+  }
+
+  /* ---------- Part 2: listen and fill ---------- */
+  #part2 { display: none; }
+  audio { width: 100%; margin: 6px 0 14px; }
+  .story { font-size: 1.15rem; line-height: 2.1; }
+  .story p { margin: 0 0 12px; }
+  .story h3 { text-align: center; margin: 4px 0 12px; color: #b3261e; }
+  select {
+    font-size: 1.05rem;
+    padding: 3px 6px;
+    border-radius: 8px;
+    border: 2px solid #f2a516;
+    background: #fff9ec;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  select.right { border-color: #2e9e52; background: #eaf8ee; color: #1b7a3a; font-weight: 700; }
+  select.bad { border-color: #d93025; background: #fdecea; }
+  .score { text-align: center; font-size: 1.15rem; margin-top: 10px; font-weight: 600; }
+  .final {
+    display: none; text-align: center; font-size: 1.5rem; font-weight: 700;
+    color: #1b7a3a; margin-top: 14px;
+  }
+  .btn {
+    display: inline-block; margin-top: 12px;
+    font-size: 1.05rem; padding: 10px 22px; border-radius: 30px; border: none;
+    background: #b3261e; color: #fff; cursor: pointer;
+  }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🍣 A Family Dinner at the Sushi Restaurant</h1>
+
+  <!-- ===== PART 1 ===== -->
+  <div class="card" id="part1">
+    <h2>1. Match the words and pictures</h2>
+    <p class="hint">Tap a word, then tap the right picture.</p>
+
+    <div class="pictures" id="pictures"></div>
+    <div class="words" id="words"></div>
+    <div class="progress" id="progress">Matched: 0 / 5</div>
+    <div class="well-done" id="wellDone">⭐ Well done! Now listen to the story. ⭐</div>
+  </div>
+
+  <!-- ===== PART 2 ===== -->
+  <div class="card" id="part2">
+    <h2>2. Listen and choose the missing words</h2>
+    <p class="hint">Listen to the story. Choose the right word in each gap.</p>
+
+    <audio id="player" controls preload="auto" src="sushi.mp3"></audio>
+
+    <div class="story" id="story"></div>
+    <div class="score" id="score">Correct: 0 / 10</div>
+    <div class="final" id="final">🎉 Excellent! All words are correct! 🎉</div>
+    <div class="center"><button class="btn" id="again">Start again</button></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Pictures (simple drawings) ---------- */
+const SVGS = {
+  "red lanterns": `
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <path d="M5 14 Q60 30 115 14" stroke="#6b4a2b" stroke-width="3" fill="none"/>
+    <!-- left lantern -->
+    <line x1="35" y1="20" x2="35" y2="32" stroke="#6b4a2b" stroke-width="2"/>
+    <rect x="27" y="30" width="16" height="6" rx="2" fill="#2b2b2b"/>
+    <ellipse cx="35" cy="58" rx="22" ry="24" fill="#d62828"/>
+    <path d="M35 34 Q22 58 35 82 M35 34 Q48 58 35 82 M35 34 Q14 58 35 82 M35 34 Q56 58 35 82" stroke="#a11d1d" stroke-width="1.5" fill="none"/>
+    <rect x="27" y="80" width="16" height="6" rx="2" fill="#2b2b2b"/>
+    <line x1="35" y1="86" x2="35" y2="100" stroke="#f2b705" stroke-width="3"/>
+    <line x1="31" y1="88" x2="29" y2="100" stroke="#f2b705" stroke-width="2"/>
+    <line x1="39" y1="88" x2="41" y2="100" stroke="#f2b705" stroke-width="2"/>
+    <!-- right lantern -->
+    <line x1="85" y1="20" x2="85" y2="32" stroke="#6b4a2b" stroke-width="2"/>
+    <rect x="77" y="30" width="16" height="6" rx="2" fill="#2b2b2b"/>
+    <ellipse cx="85" cy="58" rx="22" ry="24" fill="#e63946"/>
+    <path d="M85 34 Q72 58 85 82 M85 34 Q98 58 85 82 M85 34 Q64 58 85 82 M85 34 Q106 58 85 82" stroke="#a11d1d" stroke-width="1.5" fill="none"/>
+    <rect x="77" y="80" width="16" height="6" rx="2" fill="#2b2b2b"/>
+    <line x1="85" y1="86" x2="85" y2="100" stroke="#f2b705" stroke-width="3"/>
+    <line x1="81" y1="88" x2="79" y2="100" stroke="#f2b705" stroke-width="2"/>
+    <line x1="89" y1="88" x2="91" y2="100" stroke="#f2b705" stroke-width="2"/>
+    <ellipse cx="28" cy="50" rx="5" ry="9" fill="#fff" opacity=".25"/>
+    <ellipse cx="78" cy="50" rx="5" ry="9" fill="#fff" opacity=".25"/>
+  </svg>`,
+
+  "waiter": `
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <!-- tray -->
+    <ellipse cx="96" cy="40" rx="20" ry="4" fill="#9aa0a6"/>
+    <rect x="88" y="28" width="8" height="12" rx="2" fill="#8ecae6"/>
+    <rect x="99" y="31" width="8" height="9" rx="2" fill="#ffb703"/>
+    <!-- body -->
+    <path d="M32 118 L36 70 Q60 58 84 70 L88 118 Z" fill="#fff" stroke="#ccc"/>
+    <path d="M36 72 Q48 64 54 66 L60 118 L36 118 Z" fill="#222"/>
+    <path d="M84 72 Q72 64 66 66 L60 118 L84 118 Z" fill="#222"/>
+    <!-- arm up holding tray -->
+    <path d="M82 72 Q94 64 94 44" stroke="#222" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <circle cx="94" cy="43" r="5" fill="#f1c27d"/>
+    <!-- arm down with towel -->
+    <path d="M38 74 Q28 88 32 104" stroke="#222" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <rect x="25" y="88" width="13" height="20" rx="2" fill="#fff" stroke="#bbb"/>
+    <!-- head -->
+    <rect x="55" y="54" width="10" height="8" fill="#f1c27d"/>
+    <circle cx="60" cy="40" r="17" fill="#f1c27d"/>
+    <path d="M43 38 Q45 20 60 21 Q76 20 77 38 Q72 28 60 29 Q49 28 43 38 Z" fill="#4a3426"/>
+    <circle cx="54" cy="41" r="2" fill="#222"/>
+    <circle cx="66" cy="41" r="2" fill="#222"/>
+    <path d="M54 48 Q60 53 66 48" stroke="#a0522d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- bow tie -->
+    <path d="M52 63 L60 67 L52 71 Z M68 63 L60 67 L68 71 Z" fill="#b3261e"/>
+    <circle cx="60" cy="67" r="2" fill="#7f1d1d"/>
+  </svg>`,
+
+  "sesame": `
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="60" cy="86" rx="48" ry="16" fill="#3d3d3d"/>
+    <ellipse cx="60" cy="82" rx="44" ry="13" fill="#555"/>
+    <g fill="#f3e3b5" stroke="#c9a96b" stroke-width=".8">
+      ${(() => {
+        let s = "";
+        const pts = [[40,78],[48,74],[56,77],[64,73],[72,77],[80,75],[44,83],[52,81],[60,82],[68,81],[76,82],
+                     [50,70],[58,68],[66,69],[62,63],[54,64],[70,64],[60,58],[46,79],[84,80],[36,82]];
+        pts.forEach(([x,y],i) => {
+          const a = (i * 47) % 180;
+          s += `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="4.4" transform="rotate(${a} ${x} ${y})"/>`;
+        });
+        return s;
+      })()}
+    </g>
+    <!-- a few big seeds to show the shape -->
+    <g fill="#f3e3b5" stroke="#c9a96b" stroke-width="1.2">
+      <path d="M22 30 Q30 18 38 30 Q30 46 22 30 Z"/>
+      <path d="M52 22 Q60 10 68 22 Q60 38 52 22 Z"/>
+      <path d="M82 30 Q90 18 98 30 Q90 46 82 30 Z"/>
+    </g>
+  </svg>`,
+
+  "chopsticks": `
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <!-- sushi piece -->
+    <ellipse cx="46" cy="96" rx="22" ry="8" fill="#ddd"/>
+    <rect x="26" y="78" width="40" height="18" rx="9" fill="#fafafa" stroke="#ddd"/>
+    <path d="M25 80 Q46 66 67 80 Q46 74 25 80 Z" fill="#ff7f50"/>
+    <path d="M30 79 L36 74 M40 76 L46 71 M50 76 L56 72" stroke="#fff" stroke-width="2"/>
+    <!-- chopsticks -->
+    <path d="M112 10 L54 76" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M116 22 L38 78" stroke="#a0693a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M112 10 L100 24" stroke="#b3261e" stroke-width="8" stroke-linecap="round"/>
+    <path d="M116 22 L102 32" stroke="#b3261e" stroke-width="8" stroke-linecap="round"/>
+  </svg>`,
+
+  "meal": `
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <!-- fork -->
+    <rect x="8" y="40" width="4" height="56" rx="2" fill="#9aa0a6"/>
+    <rect x="4" y="26" width="2.5" height="18" fill="#9aa0a6"/>
+    <rect x="8.7" y="26" width="2.5" height="18" fill="#9aa0a6"/>
+    <rect x="13.5" y="26" width="2.5" height="18" fill="#9aa0a6"/>
+    <rect x="4" y="40" width="12" height="5" rx="2" fill="#9aa0a6"/>
+    <!-- knife -->
+    <rect x="108" y="56" width="5" height="40" rx="2" fill="#9aa0a6"/>
+    <path d="M108 58 L108 24 Q118 32 113 58 Z" fill="#c4c9ce"/>
+    <!-- plate -->
+    <circle cx="60" cy="64" r="40" fill="#fff" stroke="#d6d6d6" stroke-width="3"/>
+    <circle cx="60" cy="64" r="30" fill="#fafafa" stroke="#eee" stroke-width="2"/>
+    <!-- rice -->
+    <ellipse cx="48" cy="56" rx="15" ry="11" fill="#fffef6" stroke="#e8e2cc"/>
+    <!-- chicken -->
+    <path d="M58 64 Q66 50 80 56 Q86 66 76 74 Q64 78 58 64 Z" fill="#d98e32"/>
+    <path d="M64 62 L74 60 M64 68 L76 66" stroke="#b8701f" stroke-width="2"/>
+    <!-- veg -->
+    <circle cx="46" cy="76" r="6" fill="#4caf50"/>
+    <circle cx="54" cy="80" r="5" fill="#66bb6a"/>
+    <circle cx="40" cy="70" r="4" fill="#ef5350"/>
+    <circle cx="62" cy="82" r="4" fill="#ff9800"/>
+  </svg>`
+};
+
+const MATCH_WORDS = Object.keys(SVGS);
+
+/* ---------- Story with 10 gaps ---------- */
+const GAP_WORDS = ["lanterns","waiter","menus","salad","sesame","ramen","chicken","avocado","chopsticks","meal"];
+
+const STORY = [
+  "On Saturday evening, the Smith family went to a sushi restaurant. The restaurant was small and warm, with red [lanterns] and wooden tables. A friendly [waiter] gave them the [menus].",
+  "Mum looked at the menu for a long time. She wanted something light and healthy, so she ordered a fresh [salad] with cucumber, avocado and [sesame] dressing.",
+  "Dad was very hungry. “I want something hot,” he said. He ordered a big bowl of [ramen] soup with noodles, egg and vegetables.",
+  "Their son, Tom, knew what he wanted right away. “Crunchy [chicken], please!” he said. Then he smiled and added, “And a spider roll too!” A spider roll is a green sushi roll with [avocado] on the outside.",
+  "Soon the food arrived. Mum’s salad was colourful and fresh. Dad’s ramen was hot and smelled delicious. Tom’s crunchy chicken was golden and hot, and his spider roll was bright green, with thin slices of avocado on top.",
+  "Tom tried to use [chopsticks]. At first it was difficult, but Dad showed him how to hold them. Mum laughed when a piece of chicken fell on the table.",
+  "At the end of the [meal], everyone was full and happy. “That was the best dinner!” said Tom. “Can we come back next week?”",
+  "Mum and Dad looked at each other and smiled. “Maybe,” said Dad."
+];
+
+/* ---------- Helpers ---------- */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ---------- Part 1 logic ---------- */
+let selectedWordEl = null;
+let matched = 0;
+
+function buildPart1() {
+  const picBox = document.getElementById("pictures");
+  const wordBox = document.getElementById("words");
+  picBox.innerHTML = "";
+  wordBox.innerHTML = "";
+  matched = 0;
+  selectedWordEl = null;
+  document.getElementById("progress").textContent = "Matched: 0 / 5";
+  document.getElementById("wellDone").style.display = "none";
+
+  shuffle(MATCH_WORDS).forEach(w => {
+    const d = document.createElement("div");
+    d.className = "pic";
+    d.dataset.word = w;
+    d.innerHTML = SVGS[w] + '<div class="label"></div>';
+    d.addEventListener("click", () => pictureClicked(d));
+    picBox.appendChild(d);
+  });
+
+  shuffle(MATCH_WORDS).forEach(w => {
+    const b = document.createElement("div");
+    b.className = "word";
+    b.textContent = w;
+    b.dataset.word = w;
+    b.addEventListener("click", () => wordClicked(b));
+    wordBox.appendChild(b);
+  });
+}
+
+function wordClicked(el) {
+  if (el.classList.contains("used")) return;
+  document.querySelectorAll(".word").forEach(w => w.classList.remove("selected"));
+  document.querySelectorAll(".pic").forEach(p => p.classList.remove("ready"));
+  selectedWordEl = el;
+  el.classList.add("selected");
+  document.querySelectorAll(".pic:not(.done)").forEach(p => p.classList.add("ready"));
+}
+
+function pictureClicked(pic) {
+  if (pic.classList.contains("done")) return;
+  if (!selectedWordEl) {
+    // nudge: no word chosen yet
+    document.querySelectorAll(".word:not(.used)").forEach(w => {
+      w.classList.add("wrong");
+      setTimeout(() => w.classList.remove("wrong"), 400);
+    });
+    return;
+  }
+  const word = selectedWordEl.dataset.word;
+  if (word === pic.dataset.word) {
+    pic.classList.remove("ready");
+    pic.classList.add("done");
+    pic.querySelector(".label").textContent = "✔ " + word;
+    selectedWordEl.classList.remove("selected");
+    selectedWordEl.classList.add("used");
+    selectedWordEl = null;
+    document.querySelectorAll(".pic").forEach(p => p.classList.remove("ready"));
+    matched++;
+    document.getElementById("progress").textContent = "Matched: " + matched + " / 5";
+    if (matched === MATCH_WORDS.length) finishPart1();
+  } else {
+    pic.classList.add("wrong");
+    selectedWordEl.classList.add("wrong");
+    const w = selectedWordEl;
+    setTimeout(() => { pic.classList.remove("wrong"); w.classList.remove("wrong"); }, 450);
+  }
+}
+
+function finishPart1() {
+  document.getElementById("wellDone").style.display = "block";
+  document.getElementById("words").style.display = "none";
+  const p2 = document.getElementById("part2");
+  setTimeout(() => {
+    p2.style.display = "block";
+    p2.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 900);
+}
+
+/* ---------- Part 2 logic ---------- */
+function buildPart2() {
+  const story = document.getElementById("story");
+  const options = GAP_WORDS.slice().sort();
+  let html = "<h3>A Family Dinner at the Sushi Restaurant</h3>";
+  STORY.forEach(par => {
+    const withGaps = par.replace(/\[([^\]]+)\]/g, (m, answer) => {
+      let sel = `<select data-answer="${answer}"><option value="">— choose —</option>`;
+      options.forEach(o => { sel += `<option value="${o}">${o}</option>`; });
+      return sel + "</select>";
+    });
+    html += "<p>" + withGaps + "</p>";
+  });
+  story.innerHTML = html;
+  story.querySelectorAll("select").forEach(s => s.addEventListener("change", () => checkGap(s)));
+  updateScore();
+}
+
+function checkGap(sel) {
+  sel.classList.remove("right", "bad");
+  if (sel.value === "") { updateScore(); return; }
+  if (sel.value === sel.dataset.answer) {
+    sel.classList.add("right");
+    sel.disabled = true;
+  } else {
+    sel.classList.add("bad");
+  }
+  updateScore();
+}
+
+function updateScore() {
+  const all = document.querySelectorAll("#story select");
+  const right = document.querySelectorAll("#story select.right").length;
+  document.getElementById("score").textContent = "Correct: " + right + " / " + all.length;
+  document.getElementById("final").style.display = (right === all.length) ? "block" : "none";
+}
+
+document.getElementById("again").addEventListener("click", () => {
+  const player = document.getElementById("player");
+  player.pause(); player.currentTime = 0;
+  document.getElementById("part2").style.display = "none";
+  document.getElementById("words").style.display = "flex";
+  buildPart1();
+  buildPart2();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+buildPart1();
+buildPart2();
+</script>
+</body>
+</html>
