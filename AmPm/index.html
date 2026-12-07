@@ -21,11 +21,15 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen md:h-screen md:overflow-hidden flex flex-col md:flex-row m-0 p-0">
+<body class="bg-slate-50 text-slate-800 min-h-screen m-0 p-0">
 
-    <!-- Left side: Quiz -->
-    <div class="flex-1 flex flex-col md:justify-center items-center p-3 sm:p-6 md:overflow-y-auto relative">
-        <div id="quiz-container" class="bg-white p-5 sm:p-8 rounded-2xl shadow-sm border border-slate-200 w-full max-w-md text-center">
+    <!-- Main block: quiz + 24-hour reference table -->
+    <div class="min-h-screen flex flex-col md:justify-center items-center p-3 sm:p-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 w-full max-w-md md:max-w-4xl flex flex-col md:flex-row overflow-hidden">
+
+        <!-- Quiz -->
+        <div id="quiz-container" class="flex-1 p-5 sm:p-8 text-center md:flex md:flex-col md:justify-center">
+          <div id="quiz-content">
             <!-- Question number -->
             <div id="question-counter" class="text-sm font-semibold text-slate-400 mb-1 uppercase tracking-wide">Question 1 / 10</div>
             <h2 class="text-lg sm:text-xl font-semibold mb-4 sm:mb-5 text-slate-700" id="question-title">What time does the clock show?</h2>
@@ -59,17 +63,17 @@
             <button id="next-btn" onclick="nextQuestion()" class="hidden mt-6 w-full py-4 sm:py-3 bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-700 transition">
                 Next question
             </button>
+          </div>
         </div>
-    </div>
 
-    <!-- Right side: 24-hour reference table -->
-    <div class="w-full md:w-[480px] bg-white border-t md:border-t-0 md:border-l border-slate-200 flex flex-col md:h-full md:overflow-hidden">
-        <!-- Mobile only: show / hide the table -->
-        <button id="table-toggle" onclick="toggleTable()" class="md:hidden w-full py-4 px-5 flex items-center justify-between font-semibold text-slate-700 bg-white active:bg-slate-50">
-            <span>🕒 24-hour time table</span>
-            <span id="table-arrow" class="text-slate-400 transition-transform">▼</span>
-        </button>
-        <div id="table-panel" class="hidden md:block flex-1 overflow-y-auto p-2 text-sm md:text-[0.8rem] lg:text-xs">
+        <!-- 24-hour reference table (inside the main block) -->
+        <div class="w-full md:w-[340px] border-t md:border-t-0 md:border-l border-slate-200 flex flex-col">
+            <!-- Mobile only: show / hide the table -->
+            <button id="table-toggle" onclick="toggleTable()" class="md:hidden w-full py-4 px-5 flex items-center justify-between font-semibold text-slate-700 bg-white active:bg-slate-50">
+                <span>🕒 24-hour time table</span>
+                <span id="table-arrow" class="text-slate-400 transition-transform">▼</span>
+            </button>
+            <div id="table-panel" class="hidden md:block p-2 text-sm md:text-xs">
             <table class="w-full border-collapse compact-table">
                 <tbody>
                     <!-- NIGHT (4 hours) -->
@@ -137,6 +141,9 @@
                     <tr class="border-b border-slate-100"><td class="font-mono text-slate-700">23:00 eleven in the evening</td></tr>
                 </tbody>
             </table>
+            </div>
+        </div>
+
         </div>
     </div>
 
@@ -209,7 +216,7 @@
 
         function loadQuestion() {
             if (currentIndex >= questions.length) {
-                document.getElementById('quiz-container').innerHTML = `
+                document.getElementById('quiz-content').innerHTML = `
                     <h2 class="text-2xl font-bold text-slate-700 mb-2">Great job!</h2>
                     <p class="text-slate-500">You have finished all the questions.</p>
                 `;
